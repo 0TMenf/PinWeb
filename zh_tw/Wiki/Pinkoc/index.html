@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="wiki.docTitle.home">首页 - Wiki 文档</title>
     <link rel="icon" href="../../../Pinkoc.png" type="image/x-icon" />
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('pinkoc_theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { /* storage unavailable */ }
+        })();
+    </script>
     <link rel="stylesheet" href="../../../assets/qa-icons.css" />
     <link rel="stylesheet" href="../../../assets/site.css" />
     <link rel="alternate" hreflang="zh-CN" href="https://www.pinkoc.top/Wiki/Pinkoc/index.html" />
@@ -823,6 +832,8 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            position: relative;
+            z-index: 100;
         }
 
         .lang-menu-wrap {
@@ -1039,7 +1050,7 @@
                         ? '<i class="qa-icon qa-icon--moon" aria-hidden="true"></i>'
                         : '<i class="qa-icon qa-icon--sun" aria-hidden="true"></i>';
                 }
-                try { localStorage.setItem('wiki-theme', theme); } catch (e) { /* ignore */ }
+                try { localStorage.setItem('pinkoc_theme', theme); } catch (e) { /* ignore */ }
             }
 
             if (toggleBtn) {
@@ -1049,7 +1060,7 @@
             }
 
             var saved = null;
-            try { saved = localStorage.getItem('wiki-theme'); } catch (e) { /* ignore */ }
+            try { saved = localStorage.getItem('pinkoc_theme'); } catch (e) { /* ignore */ }
             setTheme(saved || 'light');
 
             var langToggle = document.getElementById('langToggle');

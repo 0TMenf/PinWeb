@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="Pinkoc.png" type="image/x-icon" />
     <title data-i18n="project.docTitle">更多项目 - Pinkoc</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('pinkoc_theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { /* storage unavailable */ }
+        })();
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="assets/qa-icons.css" />
     <link rel="stylesheet" href="assets/site.css" />
@@ -529,6 +538,14 @@
 
 
         /* ===== qa chrome additions (generated) ===== */
+        /* The navbar carries a fadeDown transform animation, which creates a
+         * stacking context; the later .container (also transformed) would
+         * otherwise paint over the whole navbar including the language menu.
+         * Lifting the navbar above it keeps the dropdown visible. */
+        .navbar {
+            position: relative;
+            z-index: 100;
+        }
         .lang-menu-wrap {
             position: relative;
         }
@@ -896,6 +913,11 @@
                     setTheme(current === 'dark' ? 'light' : 'dark');
                 });
             }
+
+            // Restore the remembered theme on every page load (the early
+            // <head> script already set the attribute pre-paint; this also
+            // syncs the sun/moon icon).
+            setTheme(getStoredTheme());
 
             // Language menu: the page's locale is fixed by its directory, the
             // menu simply links to the sibling trees.

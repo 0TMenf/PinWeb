@@ -209,6 +209,11 @@ SHARED_SCRIPT = """    <script>
                 });
             }
 
+            // Restore the remembered theme on every page load (the early
+            // <head> script already set the attribute pre-paint; this also
+            // syncs the sun/moon icon).
+            setTheme(getStoredTheme());
+
             // Language menu: the page's locale is fixed by its directory, the
             // menu simply links to the sibling trees.
             var langToggle = document.getElementById('langToggle');
@@ -297,6 +302,14 @@ def shared_script(with_join=True):
 # generated page so the language menu / modals / join button always render.
 CHROME_CSS = """
         /* ===== qa chrome additions (generated) ===== */
+        /* The navbar carries a fadeDown transform animation, which creates a
+         * stacking context; the later .container (also transformed) would
+         * otherwise paint over the whole navbar including the language menu.
+         * Lifting the navbar above it keeps the dropdown visible. */
+        .navbar {
+            position: relative;
+            z-index: 100;
+        }
         .lang-menu-wrap {
             position: relative;
         }
@@ -564,6 +577,18 @@ def head_block(locale, rel_path, title_attr, title_fallback, css):
         title_tag = '    <title data-i18n="%s">%s</title>' % (title_attr, title_fallback)
     else:
         title_tag = '    <title>%s</title>' % title_fallback
+    # Apply the remembered theme before first paint to avoid a light flash.
+    early_theme = (
+        '    <script>\n'
+        '        (function () {\n'
+        '            try {\n'
+        "                if (localStorage.getItem('pinkoc_theme') === 'dark') {\n"
+        "                    document.documentElement.setAttribute('data-theme', 'dark');\n"
+        '                }\n'
+        '            } catch (e) { /* storage unavailable */ }\n'
+        '        })();\n'
+        '    </script>'
+    )
     return (
         '<!DOCTYPE html>\n'
         '<html lang="%s" data-qa-locale="%s">\n'
@@ -571,6 +596,7 @@ def head_block(locale, rel_path, title_attr, title_fallback, css):
         '    <meta charset="UTF-8" />\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
         '    <link rel="icon" href="Pinkoc.png" type="image/x-icon" />\n'
+        '%s\n'
         '%s\n'
         '    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />\n'
         '    <link rel="stylesheet" href="assets/qa-icons.css" />\n'
@@ -580,7 +606,7 @@ def head_block(locale, rel_path, title_attr, title_fallback, css):
         '%s'
         '    </style>\n'
         '</head>\n'
-    ) % (html_lang, locale, title_tag, '\n'.join(hreflang), css)
+    ) % (html_lang, locale, title_tag, early_theme, '\n'.join(hreflang), css)
 
 
 def build_page(out_path, prefix, title_attr, title_fallback, css, body, with_join, active,

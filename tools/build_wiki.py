@@ -64,6 +64,8 @@ CHROME_CSS_WIKI = """
             display: flex;
             align-items: center;
             gap: 8px;
+            position: relative;
+            z-index: 100;
         }
 
         .lang-menu-wrap {
@@ -284,7 +286,7 @@ WIKI_SCRIPT = """    <script>
                         ? '<i class="qa-icon qa-icon--moon" aria-hidden="true"></i>'
                         : '<i class="qa-icon qa-icon--sun" aria-hidden="true"></i>';
                 }
-                try { localStorage.setItem('wiki-theme', theme); } catch (e) { /* ignore */ }
+                try { localStorage.setItem('pinkoc_theme', theme); } catch (e) { /* ignore */ }
             }
 
             if (toggleBtn) {
@@ -294,7 +296,7 @@ WIKI_SCRIPT = """    <script>
             }
 
             var saved = null;
-            try { saved = localStorage.getItem('wiki-theme'); } catch (e) { /* ignore */ }
+            try { saved = localStorage.getItem('pinkoc_theme'); } catch (e) { /* ignore */ }
             setTheme(saved || 'light');
 
             var langToggle = document.getElementById('langToggle');
@@ -349,6 +351,15 @@ def build_wiki_page(out_path, asset_prefix, wiki_prefix, active, crumb_key, crum
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
         '    <title data-i18n="%s">%s</title>\n'
         '    <link rel="icon" href="%sPinkoc.png" type="image/x-icon" />\n'
+        '    <script>\n'
+        '        (function () {\n'
+        '            try {\n'
+        "                if (localStorage.getItem('pinkoc_theme') === 'dark') {\n"
+        "                    document.documentElement.setAttribute('data-theme', 'dark');\n"
+        '                }\n'
+        '            } catch (e) { /* storage unavailable */ }\n'
+        '        })();\n'
+        '    </script>\n'
         '    <link rel="stylesheet" href="%sassets/qa-icons.css" />\n'
         '    <link rel="stylesheet" href="%sassets/site.css" />\n'
         '%s\n'
