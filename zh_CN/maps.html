@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pinkoc 全球节点😭</title>
+    <title>Pinkoc 全球节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i></title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -126,16 +126,17 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="../assets/qa-icons.css" />
 </head>
 <body>
 <div id="map"></div>
 
 <div class="map-toggle-panel">
-    <button id="btn-osm" class="toggle-btn active">🌍 OpenStreetMap</button>
-    <button id="btn-gaode" class="toggle-btn">🇨🇳 高德地图</button>
+    <button id="btn-osm" class="toggle-btn active"><i class="qa-icon qa-icon--earth" aria-hidden="true"></i> OpenStreetMap</button>
+    <button id="btn-gaode" class="toggle-btn"><i class="qa-icon qa-icon--language" aria-hidden="true"></i> 高德地图</button>
 </div>
 <div class="info-credit">
-    Pinkoc 全球节点😭
+    Pinkoc 全球节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>
 </div>
 
 <script>
@@ -203,7 +204,7 @@
                 border: 2px solid white;
                 font-size: 22px;
             ">
-                🌐
+                <i class="qa-icon qa-icon--globe" aria-hidden="true"></i>
             </div>
         `;
         return L.divIcon({
@@ -228,7 +229,7 @@
                 border: 2px solid white;
                 font-size: 22px;
             ">
-                ☁️
+                <i class="qa-icon qa-icon--cloud" aria-hidden="true"></i>
             </div>
         `;
         return L.divIcon({
@@ -249,80 +250,80 @@
     const globalNodes = [
         {
             city: "镇江", country: "中国江苏", lat: 32.2044, lng: 119.4550,
-            role: "Pinkoc 主服😱",
-            details: "Minecraft 主服😱",
+            role: "Pinkoc 主服<i class="qa-icon qa-icon--scream" aria-hidden="true"></i>",
+            details: "Minecraft 主服<i class="qa-icon qa-icon--scream" aria-hidden="true"></i>",
             project: "PmC",
             serviceType: "minecraft"
         },
         {
             city: "广州", country: "中国广东", lat: 23.1291, lng: 113.2644,
-            role: "Pinkoc 服务器加速节点😭",
-            details: "Minecraft 加速节点😭",
+            role: "Pinkoc 服务器加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
+            details: "Minecraft 加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
             project: "PmCap",
             serviceType: "minecraft"
         },
         {
             city: "武汉", country: "中国湖北", lat: 30.5928, lng: 114.3055,
-            role: "Pinkoc 服务器加速节点😭",
-            details: "Minecraft 加速节点😭",
+            role: "Pinkoc 服务器加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
+            details: "Minecraft 加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
             project: "PmCap",
             serviceType: "minecraft"
         },
         // ========== 香港节点 - 已修正坐标 ==========
         {
             city: "香港", country: "中国香港", lat: 22.3193, lng: 114.1694,
-            role: "Pinkoc 服务器加速节点😭",
-            details: "Minecraft 加速节点😭",
+            role: "Pinkoc 服务器加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
+            details: "Minecraft 加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
             project: "PmCap",
             serviceType: "minecraft"
         },
         {
             city: "香港", country: "中国香港", lat: 22.3198, lng: 114.1699,
-            role: "PinWeb CDN🤔",
-            details: "PinWeb CDN🤔",
+            role: "PinWeb CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
+            details: "PinWeb CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
             project: "PwCDN",
             serviceType: "web"
         },
         {
             city: "香港", country: "中国香港", lat: 22.3188, lng: 114.1689,
-            role: "PinFiles CDN🤔",
-            details: "PinFiles CDN🤔",
+            role: "PinFiles CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
+            details: "PinFiles CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
             project: "PfCDN",
             serviceType: "download"
         },
         // =========================================
         {
             city: "纽约", country: "美国", lat: 40.6128, lng: -74.0060,
-            role: "PinWeb CDN🤔",
-            details: "PinWeb CDN🤔",
+            role: "PinWeb CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
+            details: "PinWeb CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
             project: "PwCDN",
             serviceType: "web"
         },
         {
             city: "纽约", country: "美国", lat: 40.7130, lng: -74.0100,
-            role: "PinFiles CDN🤔",
-            details: "PinFiles CDN🤔",
+            role: "PinFiles CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
+            details: "PinFiles CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
             project: "PfCDN",
             serviceType: "download"
         },
         {
             city: "东京", country: "日本", lat: 35.6895, lng: 139.6917,
-            role: "Pinkoc 服务器加速节点😭",
-            details: "Minecraft 加速节点😭",
+            role: "Pinkoc 服务器加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
+            details: "Minecraft 加速节点<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>",
             project: "PmCap",
             serviceType: "minecraft"
         },
         {
             city: "纽约", country: "美国", lat: 40.8138, lng: -74.0160,
-            role: "Clash😨",
-            details: "给_Menf_用的代理😎",
+            role: "Clash<i class="qa-icon qa-icon--fear" aria-hidden="true"></i>",
+            details: "给_Menf_用的代理<i class="qa-icon qa-icon--cool" aria-hidden="true"></i>",
             project: "AmPf",
             serviceType: "web"
         },
         {
             city: "旧金山", country: "美国", lat: 37.7749, lng: -122.4194,
-            role: "PinFiles CDN🤔",
-            details: "PinFiles CDN🤔",
+            role: "PinFiles CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
+            details: "PinFiles CDN<i class="qa-icon qa-icon--thinking" aria-hidden="true"></i>",
             project: "PfCDN",
             serviceType: "download"
         }
@@ -332,7 +333,7 @@
         const customIcon = getIconByServiceType(node.serviceType);
         const marker = L.marker([node.lat, node.lng], {
             icon: customIcon,
-            title: `${node.city}, ${node.country} - ${node.serviceType === 'minecraft' ? '🎮 Minecraft服务器' : (node.serviceType === 'web' ? '🌐 网站服務' : '☁️ 下载服務')}`,
+            title: `${node.city}, ${node.country} - ${node.serviceType === 'minecraft' ? '<i class="qa-icon qa-icon--gamepad" aria-hidden="true"></i> Minecraft服务器' : (node.serviceType === 'web' ? '<i class="qa-icon qa-icon--globe" aria-hidden="true"></i> 网站服務' : '<i class="qa-icon qa-icon--cloud" aria-hidden="true"></i> 下载服務')}`,
             riseOnHover: true
         });
         
@@ -344,7 +345,7 @@
         const popupContent = `
             <div style="min-width: 230px; max-width: 280px; font-family: 'Segoe UI', system-ui;">
                 <div style="display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #2c6e9e; margin-bottom: 8px; padding-bottom: 6px;">
-                    <span style="font-size: 24px;">📍</span>
+                    <span style="font-size: 24px;"><i class="qa-icon qa-icon--pin" aria-hidden="true"></i></span>
                     <span style="font-weight: 800; font-size: 18px; color: #1e4663;">${node.city}</span>
                     <span style="font-size: 13px; color: #4a627a;">${node.country}</span>
                 </div>
@@ -421,7 +422,7 @@
     const dlCount = globalNodes.filter(n => n.serviceType === 'download').length;
     const infoDiv = document.querySelector('.info-credit');
     if (infoDiv) {
-        infoDiv.innerHTML = `🧩 Pinkoc · 总计${globalNodes.length}个节点 | 🟩Minecraft:${mcCount}  🌐网站:${webCount}  ☁️下载:${dlCount}`;
+        infoDiv.innerHTML = `<i class="qa-icon qa-icon--puzzle" aria-hidden="true"></i> Pinkoc · 总计${globalNodes.length}个节点 | <i class="qa-icon qa-icon--square" aria-hidden="true"></i>Minecraft:${mcCount}  <i class="qa-icon qa-icon--globe" aria-hidden="true"></i>网站:${webCount}  <i class="qa-icon qa-icon--cloud" aria-hidden="true"></i>下载:${dlCount}`;
     }
 
     console.log(`地图加载完成，包含 ${globalNodes.length} 个项目节点。Minecraft:${mcCount}, 网站:${webCount}, 下载:${dlCount}`);

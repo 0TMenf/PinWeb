@@ -278,13 +278,14 @@
     .description-text{font-size:16px;color:#2f6ea0;text-align:center;line-height:1.6;font-weight:500}
     @media (max-width:420px){.title{font-size:38px}.result-big{font-size:36px}}
   </style>
+    <link rel="stylesheet" href="../../assets/qa-icons.css" />
 </head>
 <body>
 <!-- 几把撸炸了！抄袭死妈哦~ oww.pinkoc.top -->
 <div class="wrap">
   <div class="headline">
-    <div class="title">同性恋计算器😈</div>
-    <div class="subtitle">对方是不是同性恋😱</div>
+    <div class="title">同性恋计算器<i class="qa-icon qa-icon--devil" aria-hidden="true"></i></div>
+    <div class="subtitle">对方是不是同性恋<i class="qa-icon qa-icon--scream" aria-hidden="true"></i></div>
     <div class="subtitle">_Menf_ 原创</div>
   </div>
 
@@ -293,7 +294,7 @@
     <input class="input" placeholder="请输入文本" id="txt" />
 
     <div class="btn-wrap">
-      <button class="btn" id="go" type="button" onclick="try{ analyzeText(); }catch(e){ console.error(e); alert('调用 analyzeText 失败：'+e); }">开始测试😈</button>
+      <button class="btn" id="go" type="button" onclick="try{ analyzeText(); }catch(e){ console.error(e); alert('调用 analyzeText 失败：'+e); }">开始测试<i class="qa-icon qa-icon--devil" aria-hidden="true"></i></button>
     </div>
 
     <div class="headline" style="margin-top:10px;">
@@ -325,8 +326,8 @@
       const targets = ['不是','是'];
 
       const descriptions = {
-        '不是':'对方不是同性恋😭',
-        '是':'对方是同性恋😱',
+        '不是':'对方不是同性恋<i class="qa-icon qa-icon--sad" aria-hidden="true"></i>',
+        '是':'对方是同性恋<i class="qa-icon qa-icon--scream" aria-hidden="true"></i>',
       };
 
       const specialRules = [
@@ -385,7 +386,7 @@
 
           const targetName = targets[idx];
           const desc = specialDesc || descriptions[targetName] || '';
-          descriptionElement.textContent = desc;
+          descriptionElement.innerHTML = desc;
           resultSub.textContent = 'Ta 是不是同性恋';
           resultText.textContent = targetName;
           if (!resultCard.classList.contains('show')) resultCard.classList.add('show');

@@ -3,10 +3,14 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="Pinkoc.png" type="image/x-icon" />
-    <title>Pinkoc · 资源</title>
+    <link rel="icon" href="../../../Pinkoc.png" type="image/x-icon" />
+    <title data-i18n="files.title">PinFiles</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="../../../assets/qa-icons.css" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
     <style>
+
+
         :root {
             --bg-body: #ffffff;
             --bg-container: #ffffff;
@@ -343,23 +347,10 @@
             padding: 6px 16px;
             border-radius: 40px;
             border: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex-wrap: wrap;
         }
 
         .page-header .path i {
             margin-right: 4px;
-        }
-
-        .page-header .path a {
-            color: var(--text-highlight);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-        .page-header .path a:hover {
-            text-decoration: underline;
         }
 
         /* ===== 文件列表 ===== */
@@ -493,7 +484,7 @@
             transition: color var(--transition-theme);
         }
 
-        /* ===== 模态框（语言切换） ===== */
+        /* ===== 模态框（语言切换 & 加入） ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -645,6 +636,36 @@
             color: #5a9ae8;
         }
 
+        .modal-options .modal-btn.qq {
+            border-color: #2b82d9;
+            color: #2b82d9;
+        }
+        .modal-options .modal-btn.qq:hover {
+            background: #eef5ff;
+            border-color: #1a6ec4;
+            color: #1a6ec4;
+        }
+        [data-theme="dark"] .modal-options .modal-btn.qq:hover {
+            background: #1a2a3a;
+            border-color: #3a8ae0;
+            color: #5a9ae8;
+        }
+
+        .modal-options .modal-btn.discord {
+            border-color: #5865f2;
+            color: #5865f2;
+        }
+        .modal-options .modal-btn.discord:hover {
+            background: #eef0ff;
+            border-color: #4752c4;
+            color: #4752c4;
+        }
+        [data-theme="dark"] .modal-options .modal-btn.discord:hover {
+            background: #1a1e3a;
+            border-color: #6a77f2;
+            color: #7a87f5;
+        }
+
         .modal-options .modal-btn a {
             color: inherit;
             text-decoration: none;
@@ -653,20 +674,6 @@
             gap: 10px;
             width: 100%;
             justify-content: center;
-        }
-
-        .notice-msg {
-            width: 100%;
-            font-size: 18px;
-            font-weight: 600;
-            color: var(--text-highlight);
-            background: var(--bg-item);
-            padding: 16px 24px;
-            border-radius: 16px;
-            border-left: 6px solid var(--text-highlight);
-            margin-bottom: 24px;
-            text-align: center;
-            transition: background var(--transition-theme), color var(--transition-theme);
         }
 
         /* ===== 响应式 ===== */
@@ -738,10 +745,6 @@
                 font-size: 12px;
                 gap: 10px;
             }
-            .notice-msg {
-                font-size: 16px;
-                padding: 14px 18px;
-            }
         }
 
         @media (max-width: 640px) {
@@ -775,51 +778,435 @@
             .footer-declaration {
                 font-size: 12px;
             }
-            .notice-msg {
-                font-size: 14px;
-                padding: 12px 14px;
-            }
-            .page-header .path {
-                font-size: 12px;
-                padding: 4px 12px;
-            }
+        }
+
+
+        /* ===== qa chrome additions (generated) ===== */
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-btn);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px 6px 12px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .lang-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        .lang-btn i {
+            font-size: 16px;
+            color: var(--text-highlight);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-modal);
+            border-radius: 40px;
+            padding: 44px 48px 40px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: var(--shadow-modal, 0 40px 80px rgba(0, 0, 0, 0.20));
+            text-align: center;
+            position: relative;
+        }
+        .modal-box .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px 8px;
+            font-family: inherit;
+        }
+        .modal-box .close-btn:hover { color: var(--text-primary); }
+        .modal-box .modal-icon { font-size: 48px; margin-bottom: 4px; }
+        .modal-box h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .modal-box .modal-desc {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .modal-options { display: flex; flex-direction: column; gap: 12px; }
+        .modal-options .modal-btn {
+            padding: 14px 20px;
+            border-radius: 60px;
+            font-size: 17px;
+            font-weight: 600;
+            border: 2px solid var(--border-modal, #e0e0e0);
+            background: var(--bg-modal);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: inherit;
+            text-decoration: none;
+        }
+        .modal-options .modal-btn:hover {
+            border-color: var(--text-primary);
+            background: var(--bg-btn);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+        .modal-options .modal-btn i { font-size: 20px; }
+        .modal-options .modal-btn.qq { border-color: #2b82d9; color: #2b82d9; }
+        .modal-options .modal-btn.qq:hover { background: #eef5ff; border-color: #1a6ec4; color: #1a6ec4; }
+        .modal-options .modal-btn.discord { border-color: #5865f2; color: #5865f2; }
+        .modal-options .modal-btn.discord:hover { background: #eef0ff; border-color: #4752c4; color: #4752c4; }
+        [data-theme="dark"] .modal-options .modal-btn.qq:hover {
+            background: #1a2a3a; border-color: #3a8ae0; color: #5a9ae8;
+        }
+        [data-theme="dark"] .modal-options .modal-btn.discord:hover {
+            background: #1a1e3a; border-color: #6a77f2; color: #7a87f5;
+        }
+
+        .qa-join-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 12px 0 8px;
+        }
+        .qa-join-btn {
+            padding: 16px 44px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 600;
+            background: var(--bg-btn-primary);
+            color: var(--text-btn-primary);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-btn);
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            font-family: inherit;
+        }
+        .qa-join-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        }
+        .qa-join-btn:active { transform: translateY(0) scale(0.98); }
+        .qa-join-btn .qa-icon { font-size: 1.1em; }
+
+        .project-item.info-card { cursor: default; }
+
+        .about-body {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        .about-body p {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--text-secondary);
+            transition: color var(--transition-theme);
+        }
+        .about-body p strong { color: var(--text-primary); font-weight: 700; }
+        .about-body p em {
+            font-style: normal;
+            font-weight: 700;
+            color: var(--text-highlight);
+        }
+
+        .back-link {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 44px;
+        }
+        .back-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 34px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text-btn-secondary);
+            border: 2px solid var(--border-btn);
+            background: transparent;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            font-family: inherit;
+        }
+        .back-link a:hover {
+            border-color: var(--text-primary);
+            background: var(--bg-btn);
+            transform: translateY(-3px);
+        }
+
+
+        /* ===== qa chrome additions (generated) ===== */
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-btn);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px 6px 12px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .lang-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        .lang-btn i {
+            font-size: 16px;
+            color: var(--text-highlight);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-modal);
+            border-radius: 40px;
+            padding: 44px 48px 40px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: var(--shadow-modal, 0 40px 80px rgba(0, 0, 0, 0.20));
+            text-align: center;
+            position: relative;
+        }
+        .modal-box .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px 8px;
+            font-family: inherit;
+        }
+        .modal-box .close-btn:hover { color: var(--text-primary); }
+        .modal-box .modal-icon { font-size: 48px; margin-bottom: 4px; }
+        .modal-box h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .modal-box .modal-desc {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .modal-options { display: flex; flex-direction: column; gap: 12px; }
+        .modal-options .modal-btn {
+            padding: 14px 20px;
+            border-radius: 60px;
+            font-size: 17px;
+            font-weight: 600;
+            border: 2px solid var(--border-modal, #e0e0e0);
+            background: var(--bg-modal);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: inherit;
+            text-decoration: none;
+        }
+        .modal-options .modal-btn:hover {
+            border-color: var(--text-primary);
+            background: var(--bg-btn);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+        .modal-options .modal-btn i { font-size: 20px; }
+        .modal-options .modal-btn.qq { border-color: #2b82d9; color: #2b82d9; }
+        .modal-options .modal-btn.qq:hover { background: #eef5ff; border-color: #1a6ec4; color: #1a6ec4; }
+        .modal-options .modal-btn.discord { border-color: #5865f2; color: #5865f2; }
+        .modal-options .modal-btn.discord:hover { background: #eef0ff; border-color: #4752c4; color: #4752c4; }
+        [data-theme="dark"] .modal-options .modal-btn.qq:hover {
+            background: #1a2a3a; border-color: #3a8ae0; color: #5a9ae8;
+        }
+        [data-theme="dark"] .modal-options .modal-btn.discord:hover {
+            background: #1a1e3a; border-color: #6a77f2; color: #7a87f5;
+        }
+
+        .qa-join-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 12px 0 8px;
+        }
+        .qa-join-btn {
+            padding: 16px 44px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 600;
+            background: var(--bg-btn-primary);
+            color: var(--text-btn-primary);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-btn);
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            font-family: inherit;
+        }
+        .qa-join-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        }
+        .qa-join-btn:active { transform: translateY(0) scale(0.98); }
+        .qa-join-btn .qa-icon { font-size: 1.1em; }
+
+        .project-item.info-card { cursor: default; }
+
+        .about-body {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        .about-body p {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--text-secondary);
+            transition: color var(--transition-theme);
+        }
+        .about-body p strong { color: var(--text-primary); font-weight: 700; }
+        .about-body p em {
+            font-style: normal;
+            font-weight: 700;
+            color: var(--text-highlight);
+        }
+
+        .back-link {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 44px;
+        }
+        .back-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 34px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text-btn-secondary);
+            border: 2px solid var(--border-btn);
+            background: transparent;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            font-family: inherit;
+        }
+        .back-link a:hover {
+            border-color: var(--text-primary);
+            background: var(--bg-btn);
+            transform: translateY(-3px);
         }
     </style>
 </head>
 <body>
 
-    <!-- ===== 导航栏 ===== -->
     <header class="navbar">
         <div class="nav-left">
-            <a href="index.html" class="nav-logo">
-                <img src="logo.png" alt="Pinkoc" />
+            <a href="../../../index.html" class="nav-logo">
+                <img src="../../../logo.png" alt="Pinkoc" />
                 <span>Pinkoc</span>
             </a>
         </div>
 
         <div class="nav-center">
-            <button class="lang-btn" id="langToggle" aria-label="切换语言">
+            <button class="lang-btn" id="langToggle" aria-label="切换语言" data-i18n-attr="aria-label:lang.toggle">
                 <i class="fas fa-globe"></i>
-                <span id="currentLangLabel">中文</span>
+                <span data-qa-lang-label>中文</span>
             </button>
 
-            <button class="theme-toggle" id="themeToggle" aria-label="切换深色模式">
+            <button class="theme-toggle" id="themeToggle" aria-label="切换深色模式" data-i18n-attr="aria-label:theme.toggle">
                 <i class="fas fa-moon" id="themeIcon"></i>
             </button>
         </div>
 
         <div class="nav-right">
             <div class="nav-links">
-                <a href="index.html"><i class="fas fa-home"></i> 首页</a>
-                <a href="resources.html" class="active"><i class="fas fa-folder"></i> 资源</a>
-                <a href="mc.html"><i class="fas fa-wifi"></i> MC</a>
-                <a href="projects.html"><i class="fas fa-code"></i> 项目</a>
-                <a href="about.html"><i class="fas fa-exclamation-circle"></i> 关于</a>
+                <a href="../../../index.html"><i class="fas fa-home"></i> <span data-i18n="nav.home">首页</span></a>
+                <a href="../../../resources.html" class="active"><i class="fas fa-folder"></i> <span data-i18n="nav.resources">资源</span></a>
+                <a href="../../../server.html"><i class="fas fa-wifi"></i> <span data-i18n="nav.server">服务器</span></a>
+                <a href="../../../project.html"><i class="fas fa-code"></i> <span data-i18n="nav.projects">项目</span></a>
+                <a href="../../../about.html"><i class="fas fa-exclamation-circle"></i> <span data-i18n="nav.about">关于</span></a>
             </div>
         </div>
     </header>
 
-    <!-- ===== 主容器 ===== -->
     <div class="container" id="app">
 
         <!-- 页面头部 -->
@@ -827,137 +1214,129 @@
             <h1><i class="fas fa-cloud-download-alt"></i> PinFiles</h1>
             <div class="path">
                 <i class="fas fa-folder-open"></i>
-                / <a href="resources.html">资源</a>
-                / <a href="/PinFiles/jftw/V4.0.0/index.html">机房偷玩</a>
-                / APD-v4.0.0|机房偷玩整合包 17游戏[无需联网].zip
+                / <a href="../../../resources.html" data-i18n="files.crumb.resources">资源</a>
+                / <a href="../index.html" data-i18n="files.crumb.jftw">机房偷玩</a>
+                / <span data-i18n="files.item2.name">APD-v4.0.0|机房偷玩整合包 17游戏[无需联网].zip</span>
             </div>
         </div>
 
         <!-- 提示信息 -->
         <div class="notice-msg">
-            <i class="fas fa-exclamation-triangle"></i>
-            因为文件大小大于 5GB，你需要前往网盘下载，我们深感歉意。
+            <i class="qa-icon qa-icon--warning" aria-hidden="true"></i>
+            <span data-i18n="files.notice">因为文件大小大于 5GB，你需要前往网盘下载，我们深感歉意。</span>
         </div>
 
         <!-- 文件列表 -->
         <div class="file-grid">
-
-            <!-- huang1111 网盘 -->
             <a href="https://pan.huang1111.cn/s/Nka9Gu1" class="file-item" target="_blank" rel="noopener noreferrer">
-                <div class="icon file"><i class="fas fa-file-archive"></i></div>
+                <div class="icon file"><i class="qa-icon qa-icon--package"></i></div>
                 <div class="info">
-                    <div class="name">前往 huang1111 网盘</div>
+                    <div class="name" data-i18n="files.drive1">前往 huang1111 网盘</div>
                     <div class="meta">
-                        <span><i class="fas fa-hdd"></i> 7.1 GB</span>
-                        <span><i class="far fa-clock"></i> 2026-09-03</span>
+                        <span><i class="qa-icon qa-icon--package"></i> <span data-i18n="files.item2.size">7.1 GB</span></span>
+                        <span><i class="qa-icon qa-icon--clock"></i> <span data-i18n="files.item2.date">2026-09-03</span></span>
                     </div>
                 </div>
                 <div class="action"><i class="fas fa-external-link-alt"></i></div>
             </a>
 
-            <!-- 123 网盘 -->
             <a href="https://1841729114.share.123pan.cn/123pan/azurTd-ASw5" class="file-item" target="_blank" rel="noopener noreferrer">
-                <div class="icon file"><i class="fas fa-file-archive"></i></div>
+                <div class="icon file"><i class="qa-icon qa-icon--package"></i></div>
                 <div class="info">
-                    <div class="name">前往 123 网盘</div>
+                    <div class="name" data-i18n="files.drive2">前往 123 网盘</div>
                     <div class="meta">
-                        <span><i class="fas fa-hdd"></i> 7.1 GB</span>
-                        <span><i class="far fa-clock"></i> 2026-09-03</span>
+                        <span><i class="qa-icon qa-icon--package"></i> <span data-i18n="files.item2.size">7.1 GB</span></span>
+                        <span><i class="qa-icon qa-icon--clock"></i> <span data-i18n="files.item2.date">2026-09-03</span></span>
                     </div>
                 </div>
                 <div class="action"><i class="fas fa-external-link-alt"></i></div>
             </a>
-
         </div>
 
         <div class="footer-declaration">
-            © Pinkoc | 2022-2026
+            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
         </div>
 
     </div>
 
-    <!-- ===== 语言切换模态框 ===== -->
     <div class="modal-overlay" id="langModal">
         <div class="modal-box">
             <button class="close-btn" id="langModalCloseBtn">&times;</button>
-            <div class="modal-icon">🌐</div>
-            <h3>选择语言</h3>
-            <p class="modal-desc">Choose your language</p>
-            <div class="modal-options">
-                <a href="index.html" class="modal-btn zh">
-                    <i class="fas fa-language"></i> 简体中文
-                </a>
-                <a href="en.html" class="modal-btn en">
-                    <i class="fas fa-language"></i> English
-                </a>
-            </div>
+            <div class="modal-icon"><i class="qa-icon qa-icon--globe" aria-hidden="true"></i></div>
+            <h3 data-i18n="lang.title">选择语言</h3>
+            <p class="modal-desc" data-i18n="lang.desc">选择你的语言</p>
+            <div class="modal-options" data-qa-lang-list></div>
         </div>
     </div>
 
+    <script src="../../../assets/i18n-data.js"></script>
+    <script src="../../../assets/i18n.js"></script>
     <script>
-        (function() {
+        (function () {
             'use strict';
 
-            // ===== 深色模式 =====
-            const themeToggle = document.getElementById('themeToggle');
-            const themeIcon = document.getElementById('themeIcon');
-            const container = document.querySelector('.container');
+            var themeToggle = document.getElementById('themeToggle');
+            var themeIcon = document.getElementById('themeIcon');
 
             function getStoredTheme() {
                 try { return localStorage.getItem('pinkoc_theme') || 'light'; } catch (_) { return 'light'; }
             }
 
             function setTheme(theme) {
-                const isDark = theme === 'dark';
+                var isDark = theme === 'dark';
                 document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-                themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+                if (themeIcon) themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
                 try { localStorage.setItem('pinkoc_theme', theme); } catch (_) {}
             }
 
-            function toggleTheme() {
-                const current = document.documentElement.getAttribute('data-theme') || 'light';
-                setTheme(current === 'dark' ? 'light' : 'dark');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function () {
+                    var current = document.documentElement.getAttribute('data-theme') || 'light';
+                    setTheme(current === 'dark' ? 'light' : 'dark');
+                });
             }
 
-            themeToggle.addEventListener('click', toggleTheme);
-
-            // ===== 语言切换弹窗 =====
-            const langToggle = document.getElementById('langToggle');
-            const langModal = document.getElementById('langModal');
-            const langModalCloseBtn = document.getElementById('langModalCloseBtn');
+            var langToggle = document.getElementById('langToggle');
+            var langModal = document.getElementById('langModal');
+            var langModalCloseBtn = document.getElementById('langModalCloseBtn');
 
             function openLangModal() {
+                if (!langModal) return;
                 langModal.classList.add('active');
                 document.body.style.overflow = 'hidden';
             }
 
             function closeLangModal() {
+                if (!langModal) return;
                 langModal.classList.remove('active');
                 document.body.style.overflow = '';
             }
 
-            langToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                openLangModal();
+            if (langToggle) {
+                langToggle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    openLangModal();
+                });
+            }
+            if (langModalCloseBtn) langModalCloseBtn.addEventListener('click', closeLangModal);
+            if (langModal) {
+                langModal.addEventListener('click', function (e) {
+                    if (e.target === langModal) closeLangModal();
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && langModal && langModal.classList.contains('active')) closeLangModal();
             });
 
-            langModalCloseBtn.addEventListener('click', closeLangModal);
-            langModal.addEventListener('click', function(e) {
-                if (e.target === langModal) closeLangModal();
-            });
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && langModal.classList.contains('active')) closeLangModal();
-            });
+            /* no join modal on this page */
 
-            // ===== 初始化 =====
-            const savedTheme = getStoredTheme();
-            setTheme(savedTheme);
 
-            requestAnimationFrame(() => {
-                container.classList.add('show');
+            QA_I18N.init();
+
+            requestAnimationFrame(function () {
+                var app = document.getElementById('app');
+                if (app) app.classList.add('show');
             });
-
-            console.log('🥔 Pinkoc 资源页已加载！');
         })();
     </script>
 

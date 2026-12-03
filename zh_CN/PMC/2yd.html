@@ -253,6 +253,7 @@
             outline: none;
         }
     </style>
+    <link rel="stylesheet" href="../../assets/qa-icons.css" />
 </head>
 <body>
 
@@ -326,7 +327,7 @@
                     
                     statusMessageDiv.innerHTML = `
                         <div class="expired-message">
-                            🎉 倒计时已结束！ 🎉<br>
+                            <i class="qa-icon qa-icon--celebrate" aria-hidden="true"></i> 倒计时已结束！ <i class="qa-icon qa-icon--celebrate" aria-hidden="true"></i><br>
                             <span style="font-size: 1rem; color: #ffe6b3;">Pinkoc 二周年生日已到来！</span>
                         </div>
                         <div style="font-size:0.9rem; margin-top:8px; color:#ffda99;">前往Pinkoc参加二周年活动！</div>
@@ -359,7 +360,7 @@
                 if (!statusMessageDiv.innerHTML.includes('已结束')) {
                     // If the countdown is still active, show a fun message based on how much time is left:)
                     if (days > 365) {
-                        statusMessageDiv.innerHTML = '<div style="font-size:0.85rem; background:rgba(255,255,180,0.1); display:inline-block; padding:0.2rem 1rem; border-radius:40px;">🌟 漫长时间里的期待，每一天都珍贵 🌟</div>';
+                        statusMessageDiv.innerHTML = '<div style="font-size:0.85rem; background:rgba(255,255,180,0.1); display:inline-block; padding:0.2rem 1rem; border-radius:40px;"><i class="qa-icon qa-icon--star" aria-hidden="true"></i> 漫长时间里的期待，每一天都珍贵 <i class="qa-icon qa-icon--star" aria-hidden="true"></i></div>';
                     } else if (days > 100) {
                         statusMessageDiv.innerHTML = '<div style="font-size:0.85rem; opacity:0.9;">原神牛逼</div>';
                     } else if (days <= 30 && days > 0) {

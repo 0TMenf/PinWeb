@@ -1,13 +1,52 @@
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PinFiles</title>
+    <title>PinFiles · 机房偷玩</title>
+    <link rel="icon" href="../../../Pinkoc.ico" type="image/x-icon">
+    <link rel="stylesheet" href="../../../assets/qa-icons.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+            background: #f6f8fa;
+            color: #24292e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        h1 { font-size: 26px; margin-bottom: 26px; letter-spacing: 1px; }
+        .list { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 460px; }
+        .list a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            background: #fff;
+            border: 1px solid #d0d7de;
+            border-radius: 12px;
+            color: #24292e;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .list a:hover { border-color: #0969da; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        .list a .qa-icon { color: #0969da; font-size: 18px; }
+        .back { margin-top: 26px; font-size: 14px; }
+        .back a { color: #0969da; text-decoration: none; }
+        .back a:hover { text-decoration: underline; }
+    </style>
 </head>
 <body>
-  <a href="./UD/index.html">U盘直装包</a>
-  <a href="./games/index.html">游戏</a>
-  <a href="./Apps/index.html">软件</a><br>
-  <a href="https://www.pinkoc.top/zh_CN/PinFiles/index.html">返回首页</a>
+    <h1>机房偷玩</h1>
+    <div class="list">
+        <a href="./UD/index.html"><i class="qa-icon qa-icon--package" aria-hidden="true"></i> U盘直装包</a>
+        <a href="../../../PinFiles/jftw/V4.0.0/index.html"><i class="qa-icon qa-icon--gamepad" aria-hidden="true"></i> 游戏</a>
+        <a href="../../../PinFiles/jftw/index.html"><i class="qa-icon qa-icon--cubes" aria-hidden="true"></i> 软件</a>
+    </div>
+    <div class="back"><a href="../index.html">返回上一级</a></div>
 </body>
 </html>

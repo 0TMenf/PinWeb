@@ -1,0 +1,7 @@
+# 构建中间产物与本地工作数据
+.build/
+.workbuddy/
+
+# 系统文件
+Thumbs.db
+Desktop.ini

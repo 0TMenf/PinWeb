@@ -1,0 +1,124 @@
+/*
+ * Pinkoc shared site styles
+ * ---------------------------------------------------------------------------
+ * Small additions that every page needs:
+ *   - the `qa-icon` language-picker buttons,
+ *   - right-to-left adjustments for the Arabic locale,
+ *   - the welcome line under the group photo on the home page.
+ */
+
+/* ===== 主题强调色 ===== */
+:root {
+    --text-orange: #e8871a;
+}
+
+[data-theme="dark"] {
+    --text-orange: #f5a04a;
+}
+
+/* ===== 语言切换弹窗 ===== */
+.modal-options .qa-lang-btn {
+    justify-content: flex-start;
+    gap: 12px;
+    font-weight: 600;
+}
+
+.modal-options .qa-lang-btn .qa-icon {
+    font-size: 18px;
+    flex: 0 0 auto;
+}
+
+.modal-options .qa-lang-btn.is-active {
+    border-color: var(--text-highlight);
+    color: var(--text-highlight);
+}
+
+.modal-options .qa-lang-btn.is-active::after {
+    content: '\2713';
+    margin-left: auto;
+    font-weight: 700;
+}
+
+/* ===== 首页欢迎语 ===== */
+.photo-welcome {
+    margin-top: 18px;
+    text-align: center;
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+    transition: color var(--transition-theme);
+}
+
+.photo-welcome .qa-welcome-brand {
+    color: var(--text-orange);
+    transition: color var(--transition-theme);
+}
+
+.photo-welcome-sub {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: color var(--transition-theme);
+}
+
+/* ===== 右侧文字方向（阿拉伯语） ===== */
+[dir="rtl"] {
+    --flip-dir: -1;
+}
+
+[dir="rtl"] .intro-card .card-image img {
+    mask-image: linear-gradient(to right, black 0%, black 50%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 50%, transparent 100%);
+}
+
+[dir="rtl"] .intro-card .card-text h3 i {
+    margin-right: 0;
+    margin-left: 6px;
+}
+
+[dir="rtl"] .file-item:hover {
+    transform: translateX(-4px);
+}
+
+[dir="rtl"] .project-item:hover .project-arrow {
+    transform: translateX(-6px);
+}
+
+[dir="rtl"] .title-flip-wrapper {
+    direction: ltr;
+}
+
+[dir="rtl"] .nav-links a i,
+[dir="rtl"] .modal-box .modal-icon,
+[dir="rtl"] .page-header h1 i {
+    direction: ltr;
+}
+
+[dir="rtl"] .footer-declaration,
+[dir="rtl"] .modal-box h3,
+[dir="rtl"] .modal-box .modal-desc {
+    direction: rtl;
+}
+
+/* 阿拉伯语字体栈 */
+[lang="ar"] body,
+[lang="ar"] input,
+[lang="ar"] button,
+[lang="ar"] textarea {
+    font-family: 'Segoe UI', 'Noto Naskh Arabic', 'Geeza Pro', 'Tahoma', sans-serif;
+}
+
+/* ===== 通用小工具 ===== */
+.qa-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}

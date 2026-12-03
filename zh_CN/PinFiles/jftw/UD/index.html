@@ -1,11 +1,53 @@
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PinFiles</title>
+    <title>PinFiles · U盘直装包</title>
+    <link rel="icon" href="../../../../Pinkoc.ico" type="image/x-icon">
+    <link rel="stylesheet" href="../../../../assets/qa-icons.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+            background: #f6f8fa;
+            color: #24292e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        h1 { font-size: 24px; margin-bottom: 26px; letter-spacing: 1px; }
+        .list { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 460px; }
+        .list a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            background: #fff;
+            border: 1px solid #d0d7de;
+            border-radius: 12px;
+            color: #24292e;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .list a:hover { border-color: #0969da; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        .list a .qa-icon { color: #0969da; font-size: 18px; }
+        .back { margin-top: 26px; font-size: 14px; }
+        .back a { color: #0969da; text-decoration: none; }
+        .back a:hover { text-decoration: underline; }
+    </style>
 </head>
 <body>
-    <a href="https://cdn.gh-proxy.org/https://github.com/0TMenf/PinFiles/releases/download/1MWT/2612S.zip">26.1.2 MC U盘直装包</a>
-    <a href="https://www.pinkoc.top/zh_CN/PinFiles/index.html">返回首页</a>
+    <h1>U盘直装包</h1>
+    <div class="list">
+        <a href="https://cdn.gh-proxy.org/https://github.com/0TMenf/PinFiles/releases/download/1MWT/2612S.zip" download>
+            <i class="qa-icon qa-icon--package" aria-hidden="true"></i> 26.1.2 MC U盘直装包
+        </a>
+    </div>
+    <div class="back"><a href="../index.html">返回上一级</a></div>
 </body>
 </html>

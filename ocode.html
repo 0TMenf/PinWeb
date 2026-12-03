@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="Pinkoc.png" type="image/x-icon" />
-    <title>更多项目 - Pinkoc</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title data-i18n="project.docTitle">更多项目 - Pinkoc</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="assets/qa-icons.css" />
+    <link rel="stylesheet" href="assets/site.css" />
     <style>
+
         :root {
             --bg-body: #ffffff;
             --bg-container: #ffffff;
@@ -519,30 +522,233 @@
                 font-size: 11px;
             }
         }
+
+
+        /* ===== qa chrome additions (generated) ===== */
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-btn);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px 6px 12px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .lang-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        .lang-btn i {
+            font-size: 16px;
+            color: var(--text-highlight);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-modal);
+            border-radius: 40px;
+            padding: 44px 48px 40px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: var(--shadow-modal, 0 40px 80px rgba(0, 0, 0, 0.20));
+            text-align: center;
+            position: relative;
+        }
+        .modal-box .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px 8px;
+            font-family: inherit;
+        }
+        .modal-box .close-btn:hover { color: var(--text-primary); }
+        .modal-box .modal-icon { font-size: 48px; margin-bottom: 4px; }
+        .modal-box h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .modal-box .modal-desc {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .modal-options { display: flex; flex-direction: column; gap: 12px; }
+        .modal-options .modal-btn {
+            padding: 14px 20px;
+            border-radius: 60px;
+            font-size: 17px;
+            font-weight: 600;
+            border: 2px solid var(--border-modal, #e0e0e0);
+            background: var(--bg-modal);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: inherit;
+            text-decoration: none;
+        }
+        .modal-options .modal-btn:hover {
+            border-color: var(--text-primary);
+            background: var(--bg-btn);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+        .modal-options .modal-btn i { font-size: 20px; }
+        .modal-options .modal-btn.qq { border-color: #2b82d9; color: #2b82d9; }
+        .modal-options .modal-btn.qq:hover { background: #eef5ff; border-color: #1a6ec4; color: #1a6ec4; }
+        .modal-options .modal-btn.discord { border-color: #5865f2; color: #5865f2; }
+        .modal-options .modal-btn.discord:hover { background: #eef0ff; border-color: #4752c4; color: #4752c4; }
+        [data-theme="dark"] .modal-options .modal-btn.qq:hover {
+            background: #1a2a3a; border-color: #3a8ae0; color: #5a9ae8;
+        }
+        [data-theme="dark"] .modal-options .modal-btn.discord:hover {
+            background: #1a1e3a; border-color: #6a77f2; color: #7a87f5;
+        }
+
+        .qa-join-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 12px 0 8px;
+        }
+        .qa-join-btn {
+            padding: 16px 44px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 600;
+            background: var(--bg-btn-primary);
+            color: var(--text-btn-primary);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-btn);
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            font-family: inherit;
+        }
+        .qa-join-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        }
+        .qa-join-btn:active { transform: translateY(0) scale(0.98); }
+        .qa-join-btn .qa-icon { font-size: 1.1em; }
+
+        .project-item.info-card { cursor: default; }
+
+        .about-body {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        .about-body p {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--text-secondary);
+            transition: color var(--transition-theme);
+        }
+        .about-body p strong { color: var(--text-primary); font-weight: 700; }
+        .about-body p em {
+            font-style: normal;
+            font-weight: 700;
+            color: var(--text-highlight);
+        }
+
+        .back-link {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 44px;
+        }
+        .back-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 34px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text-btn-secondary);
+            border: 2px solid var(--border-btn);
+            background: transparent;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            font-family: inherit;
+        }
+        .back-link a:hover {
+            border-color: var(--text-primary);
+            background: var(--bg-btn);
+            transform: translateY(-3px);
+        }
     </style>
 </head>
 <body>
 
     <header class="navbar">
         <div class="nav-left">
-            <a href="https://www.pinkoc.top" class="nav-logo">
-                <img src="LOGO.png" alt="Pinkoc" />
+            <a href="index.html" class="nav-logo">
+                <img src="logo.png" alt="Pinkoc" />
                 <span>Pinkoc</span>
             </a>
         </div>
 
         <div class="nav-center">
-            <button class="theme-toggle" id="themeToggle" aria-label="切换深色模式">
+            <button class="lang-btn" id="langToggle" aria-label="切换语言" data-i18n-attr="aria-label:lang.toggle">
+                <i class="fas fa-globe"></i>
+                <span data-qa-lang-label>中文</span>
+            </button>
+
+            <button class="theme-toggle" id="themeToggle" aria-label="切换深色模式" data-i18n-attr="aria-label:theme.toggle">
                 <i class="fas fa-moon" id="themeIcon"></i>
             </button>
         </div>
 
         <div class="nav-right">
             <div class="nav-links">
-                <a href="./index.html"><i class="fas fa-home"></i> 首页</a>
-                <a href="./resources.html"><i class="fas fa-folder"></i> 资源</a>
-                <a href="./server.html"><i class="fas fa-users"></i> 服务器</a>
-                <a href="./project.html" class="active"><i class="fas fa-code"></i> 更多项目</a>
+                <a href="index.html"><i class="fas fa-home"></i> <span data-i18n="nav.home">首页</span></a>
+                <a href="resources.html"><i class="fas fa-folder"></i> <span data-i18n="nav.resources">资源</span></a>
+                <a href="server.html"><i class="fas fa-wifi"></i> <span data-i18n="nav.server">服务器</span></a>
+                <a href="project.html" class="active"><i class="fas fa-code"></i> <span data-i18n="nav.projects">项目</span></a>
+                <a href="about.html"><i class="fas fa-exclamation-circle"></i> <span data-i18n="nav.about">关于</span></a>
             </div>
         </div>
     </header>
@@ -550,88 +756,137 @@
     <div class="container" id="app">
 
         <section class="project-list">
-            <h2 class="section-title">更多项目</h2>
-            <p class="project-tip">可恶啊😭😭😭这些只是_Menf_的业余爱好，不要说成不务正业😭😭😭</p>
+            <h2 class="section-title" data-i18n="ocode.title">更多项目</h2>
+            <p class="project-tip" data-i18n-html="ocode.tip">可恶啊<i class="qa-icon qa-icon--sad" aria-hidden="true"></i><i class="qa-icon qa-icon--sad" aria-hidden="true"></i><i class="qa-icon qa-icon--sad" aria-hidden="true"></i>这些只是<em>_Menf_</em>的业余爱好，不要说成不务正业<i class="qa-icon qa-icon--sad" aria-hidden="true"></i><i class="qa-icon qa-icon--sad" aria-hidden="true"></i><i class="qa-icon qa-icon--sad" aria-hidden="true"></i></p>
             <ul class="project-items">
                 <li>
-                    <a href="./OCode/NGShop">
-                        <i class="fas fa-store"></i>
-                        <span>黑人马克的神秘商店</span>
+                    <a href="zh_CN/OCode/NGShop.html">
+                        <i class="qa-icon qa-icon--store"></i>
+                        <span data-i18n="ocode.item.shop">黑人马克的神秘商店</span>
                     </a>
                 </li>
                 <li>
-                    <a href="./OCode/78analyze">
-                        <i class="fas fa-calculator"></i>
-                        <span>78长度计算器</span>
+                    <a href="zh_CN/OCode/78analyze.html">
+                        <i class="qa-icon qa-icon--calculator"></i>
+                        <span data-i18n="ocode.item.len78">78长度计算器</span>
                     </a>
                 </li>
                 <li>
-                    <a href="./OCode/FlyLLG1_2_CN">
-                        <i class="fas fa-plane-departure"></i>
-                        <span>起飞模拟器</span>
+                    <a href="zh_CN/OCode/FlyLLG1_2_CN.html">
+                        <i class="qa-icon qa-icon--plane"></i>
+                        <span data-i18n="ocode.item.fly">起飞模拟器</span>
                     </a>
                 </li>
                 <li>
-                    <a href="./OCode/2778">
-                        <i class="fas fa-hand-pointer"></i>
-                        <span>点击猪妞</span>
+                    <a href="zh_CN/OCode/2778.html">
+                        <i class="qa-icon qa-icon--pointer"></i>
+                        <span data-i18n="ocode.item.pig">点击猪妞</span>
                     </a>
                 </li>
                 <li>
-                    <a href="./zh_CN/OCode/wlw">
-                        <i class="fas fa-heart"></i>
-                        <span>暗恋对象计算器</span>
+                    <a href="zh_CN/OCode/wlw.html">
+                        <i class="qa-icon qa-icon--heart"></i>
+                        <span data-i18n="ocode.item.crush">暗恋对象计算器</span>
                     </a>
                 </li>
                 <li>
-                    <a href="./OCode/kgPanalyze">
-                        <i class="fas fa-weight-scale"></i>
-                        <span>体重计算器</span>
+                    <a href="zh_CN/OCode/kgPanalyze.html">
+                        <i class="qa-icon qa-icon--scale"></i>
+                        <span data-i18n="ocode.item.weight">体重计算器</span>
                     </a>
                 </li>
             </ul>
         </section>
 
         <div class="back-link">
-            <a href="./project.html">
-                <i class="fas fa-arrow-left"></i> 回到"更多项目"首页
+            <a href="project.html">
+                <i class="fas fa-arrow-left"></i> <span data-i18n="ocode.back">回到「更多项目」首页</span>
             </a>
         </div>
 
         <div class="footer-declaration">
-            © Pinkoc | 2022-2026
+            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
         </div>
 
     </div>
 
+    <div class="modal-overlay" id="langModal">
+        <div class="modal-box">
+            <button class="close-btn" id="langModalCloseBtn">&times;</button>
+            <div class="modal-icon"><i class="qa-icon qa-icon--globe" aria-hidden="true"></i></div>
+            <h3 data-i18n="lang.title">选择语言</h3>
+            <p class="modal-desc" data-i18n="lang.desc">选择你的语言</p>
+            <div class="modal-options" data-qa-lang-list></div>
+        </div>
+    </div>
+
+    <script src="assets/i18n-data.js"></script>
+    <script src="assets/i18n.js"></script>
     <script>
         (function () {
             'use strict';
 
-            const themeToggle = document.getElementById('themeToggle');
-            const themeIcon = document.getElementById('themeIcon');
-            const container = document.querySelector('.container');
+            var themeToggle = document.getElementById('themeToggle');
+            var themeIcon = document.getElementById('themeIcon');
 
             function getStoredTheme() {
                 try { return localStorage.getItem('pinkoc_theme') || 'light'; } catch (_) { return 'light'; }
             }
 
             function setTheme(theme) {
-                const isDark = theme === 'dark';
+                var isDark = theme === 'dark';
                 document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-                themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+                if (themeIcon) themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
                 try { localStorage.setItem('pinkoc_theme', theme); } catch (_) {}
             }
 
-            themeToggle.addEventListener('click', function () {
-                const current = document.documentElement.getAttribute('data-theme') || 'light';
-                setTheme(current === 'dark' ? 'light' : 'dark');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function () {
+                    var current = document.documentElement.getAttribute('data-theme') || 'light';
+                    setTheme(current === 'dark' ? 'light' : 'dark');
+                });
+            }
+
+            var langToggle = document.getElementById('langToggle');
+            var langModal = document.getElementById('langModal');
+            var langModalCloseBtn = document.getElementById('langModalCloseBtn');
+
+            function openLangModal() {
+                if (!langModal) return;
+                langModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLangModal() {
+                if (!langModal) return;
+                langModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            if (langToggle) {
+                langToggle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    openLangModal();
+                });
+            }
+            if (langModalCloseBtn) langModalCloseBtn.addEventListener('click', closeLangModal);
+            if (langModal) {
+                langModal.addEventListener('click', function (e) {
+                    if (e.target === langModal) closeLangModal();
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && langModal && langModal.classList.contains('active')) closeLangModal();
             });
 
-            setTheme(getStoredTheme());
+            /* no join modal on this page */
+
+
+            QA_I18N.init();
 
             requestAnimationFrame(function () {
-                container.classList.add('show');
+                var app = document.getElementById('app');
+                if (app) app.classList.add('show');
             });
         })();
     </script>

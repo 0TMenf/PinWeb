@@ -278,13 +278,14 @@
     .description-text{font-size:16px;color:#2f6ea0;text-align:center;line-height:1.6;font-weight:500}
     @media (max-width:420px){.title{font-size:38px}.result-big{font-size:36px}}
   </style>
+    <link rel="stylesheet" href="../../assets/qa-icons.css" />
 </head>
 <body>
 <!-- 几把撸炸了！抄袭死妈哦~ oww.pinkoc.top -->
 <div class="wrap">
   <div class="headline">
     <div class="title">谁喜欢谁</div>
-    <div class="subtitle">输入名字获取对方的暗恋对象🤫🤫🤫</div>
+    <div class="subtitle">输入名字获取对方的暗恋对象<i class="qa-icon qa-icon--shush" aria-hidden="true"></i><i class="qa-icon qa-icon--shush" aria-hidden="true"></i><i class="qa-icon qa-icon--shush" aria-hidden="true"></i></div>
     <div class="subtitle">_Menf_ 原创</div>
   </div>
 
@@ -331,7 +332,7 @@
         '旺仔小乔':'面具之下是一百万个面具。',
         '胖猫':'慵懒可爱，适合撒娇的人。',
         '无':'暂时没有喜欢的人。',
-        '小鸟游星野':'禁止炼铜癖😡',
+        '小鸟游星野':'禁止炼铜癖<i class="qa-icon qa-icon--angry" aria-hidden="true"></i>',
       };
 
       const specialRules = [
@@ -394,7 +395,7 @@
 
           const targetName = targets[idx];
           const desc = specialDesc || descriptions[targetName] || '';
-          descriptionElement.textContent = desc;
+          descriptionElement.innerHTML = desc;
           resultSub.textContent = 'Ta 可能喜欢的人';
           resultText.textContent = targetName;
           if (!resultCard.classList.contains('show')) resultCard.classList.add('show');
