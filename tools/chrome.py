@@ -1,16 +1,32 @@
 # -*- coding: utf-8 -*-
 """
-Shared chrome (navbar / modals / footer / script) used by the generated pages.
+Shared chrome (navbar / language menu / modals / script) used by the
+generated pages.
 
 Every page built from this module:
-  * ships the same navigation, language picker and dark-mode toggle,
+  * ships the same navigation, language menu and dark-mode toggle,
+  * declares its locale via <html data-qa-locale="...">,
   * drives every visible string through `data-i18n`,
   * uses `qa-icon` for every pictographic glyph (no emoji anywhere).
+
+Languages live in mirrored directory trees:
+  zh-CN -> site root,  zh-TW -> /zh_tw/,  en -> /en_us/
+The language menu is plain links between the sibling trees, computed by
+`lang_menu_html` from the page's own root-relative path.
 """
 import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# (locale code, url directory prefix under the site root)
+MIRROR_LANGS = [
+    ('zh-CN', ''),
+    ('zh-TW', 'zh_tw/'),
+    ('en', 'en_us/'),
+]
+
+SITE_URL = 'https://www.pinkoc.top/'
 
 # (i18n key, href, FA icon) - href is relative to the page's own directory,
 # so callers prepend their asset prefix.
@@ -31,8 +47,6 @@ ZH = {
     'nav.about': '关于',
     'lang.toggle': '切换语言',
     'theme.toggle': '切换深色模式',
-    'lang.title': '选择语言',
-    'lang.desc': '选择你的语言',
     'join.title': '选一个吧',
     'join.desc': '加入我们喵',
     'join.qq': 'QQ群',
@@ -41,6 +55,49 @@ ZH = {
     'footer.copyright': '© Pinkoc | 2022-2026',
     'footer.back': '回到首页',
 }
+
+LANG_NATIVE = {code: native for code, native, _ in [
+    ('zh-CN', '简体中文', ''),
+    ('zh-TW', '繁體中文', ''),
+    ('en', 'English', ''),
+]}
+
+
+def page_locale_and_rel(out_path):
+    """Return (locale, root-relative path) for a built page path."""
+    path = out_path.replace('\\', '/')
+    if path.startswith('zh_tw/'):
+        return 'zh-TW', path[len('zh_tw/'):]
+    if path.startswith('en_us/'):
+        return 'en', path[len('en_us/'):]
+    return 'zh-CN', path
+
+
+def lang_menu_html(rel_path, locale):
+    """Static three-link language menu for the given root-relative page path."""
+    rows = []
+    for code, prefix in MIRROR_LANGS:
+        href = SITE_URL + prefix + rel_path
+        active = ' class="is-active" aria-current="true"' if code == locale else ''
+        rows.append(
+            '                <a href="%s" lang="%s" hreflang="%s"%s>%s</a>'
+            % (href, code, code, active, LANG_NATIVE[code])
+        )
+    return (
+        '            <div class="lang-menu-wrap">\n'
+        '                <button class="lang-btn" id="langToggle" aria-haspopup="true"\n'
+        '                        aria-expanded="false" aria-controls="langMenu"\n'
+        '                        aria-label="%s" data-i18n-attr="aria-label:lang.toggle">\n'
+        '                    <i class="fas fa-globe"></i>\n'
+        '                    <span>%s</span>\n'
+        '                </button>\n'
+        '                <div class="lang-menu" id="langMenu" role="menu" aria-label="%s"\n'
+        '                     data-i18n-attr="aria-label:lang.toggle">\n'
+        '%s\n'
+        '                </div>\n'
+        '            </div>\n'
+    ) % (ZH['lang.toggle'], LANG_NATIVE.get(locale, locale), ZH['lang.toggle'], '\n'.join(rows))
+
 
 FOOTER_ICONS_FULL = (
     '<a href="https://github.com/0TMenf" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>\n'
@@ -72,7 +129,7 @@ def render_nav(prefix, active):
     return '\n'.join(rows)
 
 
-def navbar(prefix, active):
+def navbar(prefix, active, menu_html):
     return (
         '    <header class="navbar">\n'
         '        <div class="nav-left">\n'
@@ -83,10 +140,7 @@ def navbar(prefix, active):
         '        </div>\n'
         '\n'
         '        <div class="nav-center">\n'
-        '            <button class="lang-btn" id="langToggle" aria-label="%s" data-i18n-attr="aria-label:lang.toggle">\n'
-        '                <i class="fas fa-globe"></i>\n'
-        '                <span data-qa-lang-label>中文</span>\n'
-        '            </button>\n'
+        '%s\n'
         '\n'
         '            <button class="theme-toggle" id="themeToggle" aria-label="%s" data-i18n-attr="aria-label:theme.toggle">\n'
         '                <i class="fas fa-moon" id="themeIcon"></i>\n'
@@ -99,21 +153,7 @@ def navbar(prefix, active):
         '            </div>\n'
         '        </div>\n'
         '    </header>\n'
-    ) % (prefix, prefix, ZH['lang.toggle'], ZH['theme.toggle'], render_nav(prefix, active))
-
-
-def lang_modal():
-    return (
-        '    <div class="modal-overlay" id="langModal">\n'
-        '        <div class="modal-box">\n'
-        '            <button class="close-btn" id="langModalCloseBtn">&times;</button>\n'
-        '            <div class="modal-icon"><i class="qa-icon qa-icon--globe" aria-hidden="true"></i></div>\n'
-        '            <h3 data-i18n="lang.title">%s</h3>\n'
-        '            <p class="modal-desc" data-i18n="lang.desc">%s</p>\n'
-        '            <div class="modal-options" data-qa-lang-list></div>\n'
-        '        </div>\n'
-        '    </div>\n'
-    ) % (ZH['lang.title'], ZH['lang.desc'])
+    ) % (prefix, prefix, menu_html, ZH['theme.toggle'], render_nav(prefix, active))
 
 
 def join_modal():
@@ -169,37 +209,30 @@ SHARED_SCRIPT = """    <script>
                 });
             }
 
+            // Language menu: the page's locale is fixed by its directory, the
+            // menu simply links to the sibling trees.
             var langToggle = document.getElementById('langToggle');
-            var langModal = document.getElementById('langModal');
-            var langModalCloseBtn = document.getElementById('langModalCloseBtn');
+            var langMenu = document.getElementById('langMenu');
 
-            function openLangModal() {
-                if (!langModal) return;
-                langModal.classList.add('active');
-                document.body.style.overflow = 'hidden';
+            function closeLangMenu() {
+                if (!langMenu) return;
+                langMenu.classList.remove('active');
+                if (langToggle) langToggle.setAttribute('aria-expanded', 'false');
             }
 
-            function closeLangModal() {
-                if (!langModal) return;
-                langModal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-
-            if (langToggle) {
+            if (langToggle && langMenu) {
                 langToggle.addEventListener('click', function (e) {
                     e.stopPropagation();
-                    openLangModal();
+                    var open = langMenu.classList.toggle('active');
+                    langToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!langMenu.contains(e.target) && e.target !== langToggle) closeLangMenu();
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') closeLangMenu();
                 });
             }
-            if (langModalCloseBtn) langModalCloseBtn.addEventListener('click', closeLangModal);
-            if (langModal) {
-                langModal.addEventListener('click', function (e) {
-                    if (e.target === langModal) closeLangModal();
-                });
-            }
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && langModal && langModal.classList.contains('active')) closeLangModal();
-            });
 
 %(join_block)s
 
@@ -261,9 +294,12 @@ def shared_script(with_join=True):
 
 
 # Component styles that some of the source pages never had. Appended to every
-# generated page so the language picker / modals / join button always render.
+# generated page so the language menu / modals / join button always render.
 CHROME_CSS = """
         /* ===== qa chrome additions (generated) ===== */
+        .lang-menu-wrap {
+            position: relative;
+        }
         .lang-btn {
             display: flex;
             align-items: center;
@@ -288,6 +324,42 @@ CHROME_CSS = """
         .lang-btn i {
             font-size: 16px;
             color: var(--text-highlight);
+        }
+        .lang-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 150px;
+            background: var(--bg-modal);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+            padding: 8px;
+            z-index: 900;
+        }
+        .lang-menu.active { display: block; }
+        .lang-menu a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+        .lang-menu a:hover { background: var(--bg-btn); }
+        .lang-menu a.is-active {
+            color: var(--text-highlight);
+            pointer-events: none;
+        }
+        .lang-menu a.is-active::after {
+            content: '\\2713';
+            margin-left: auto;
+            font-weight: 700;
         }
 
         .modal-overlay {
@@ -431,6 +503,12 @@ CHROME_CSS = """
             font-weight: 700;
             color: var(--text-highlight);
         }
+        .about-body p a {
+            color: var(--text-highlight);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .about-body p a:hover { text-decoration: underline; }
 
         .back-link {
             width: 100%;
@@ -470,43 +548,67 @@ def extract_style(path):
     return match.group(1).rstrip() + '\n'
 
 
-def head_block(title_attr, title_fallback, css):
+def head_block(locale, rel_path, title_attr, title_fallback, css):
+    html_lang = {'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'en': 'en'}[locale]
+    hreflang = []
+    for code, prefix in MIRROR_LANGS:
+        hreflang.append(
+            '    <link rel="alternate" hreflang="%s" href="%s%s%s" />'
+            % (code, SITE_URL, prefix, rel_path)
+        )
+    hreflang.append(
+        '    <link rel="alternate" hreflang="x-default" href="%s%s" />'
+        % (SITE_URL, rel_path)
+    )
+    if title_attr:
+        title_tag = '    <title data-i18n="%s">%s</title>' % (title_attr, title_fallback)
+    else:
+        title_tag = '    <title>%s</title>' % title_fallback
     return (
         '<!DOCTYPE html>\n'
-        '<html lang="zh-CN">\n'
+        '<html lang="%s" data-qa-locale="%s">\n'
         '<head>\n'
         '    <meta charset="UTF-8" />\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
         '    <link rel="icon" href="Pinkoc.png" type="image/x-icon" />\n'
-        '    <title data-i18n="%s">%s</title>\n'
+        '%s\n'
         '    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />\n'
         '    <link rel="stylesheet" href="assets/qa-icons.css" />\n'
         '    <link rel="stylesheet" href="assets/site.css" />\n'
+        '%s\n'
         '    <style>\n'
         '%s'
         '    </style>\n'
         '</head>\n'
-    ) % (title_attr, title_fallback, css)
+    ) % (html_lang, locale, title_tag, '\n'.join(hreflang), css)
 
 
-def build_page(out_path, prefix, title_attr, title_fallback, css, body, with_join, active):
-    """Assemble one page. `prefix` points from the page to the site root."""
+def build_page(out_path, prefix, title_attr, title_fallback, css, body, with_join, active,
+               extra_script=None):
+    """Assemble one page. `prefix` points from the page to the site root.
+
+    The locale and the language menu are derived from `out_path`, so the
+    same body template can be emitted into all three mirror trees.
+    `extra_script` (optional) is appended after the shared script for
+    page-specific behaviour (e.g. the index flip-word hero).
+    """
     css = css + '\n' + CHROME_CSS
-    head = head_block(title_attr, title_fallback, css)
+    locale, rel_path = page_locale_and_rel(out_path)
+    head = head_block(locale, rel_path, title_attr, title_fallback, css)
     # Rewrite the asset links so they resolve from the page's own directory.
     head = head.replace('href="assets/', 'href="%sassets/' % prefix)
     head = head.replace('href="Pinkoc.png"', 'href="%sPinkoc.png"' % prefix)
 
-    parts = [head, '<body>\n\n', navbar(prefix, active), '\n', body]
+    parts = [head, '<body>\n\n', navbar(prefix, active, lang_menu_html(rel_path, locale)), '\n', body]
     parts.append('\n')
-    parts.append(lang_modal())
     if with_join:
-        parts.append('\n')
         parts.append(join_modal())
-    parts.append('\n')
+        parts.append('\n')
     parts.append('    <script src="%sassets/i18n-data.js"></script>\n' % prefix)
     parts.append('    <script src="%sassets/i18n.js"></script>\n' % prefix)
     parts.append(shared_script(with_join))
+    if extra_script:
+        parts.append(extra_script)
     parts.append('\n</body>\n</html>\n')
 
     html = ''.join(parts)

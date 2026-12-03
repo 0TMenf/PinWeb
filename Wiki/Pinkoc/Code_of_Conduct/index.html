@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-qa-locale="zh-CN" data-theme="light">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,12 @@
     <link rel="icon" href="../../../Pinkoc.png" type="image/x-icon" />
     <link rel="stylesheet" href="../../../assets/qa-icons.css" />
     <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="alternate" hreflang="zh-CN" href="https://www.pinkoc.top/Wiki/Pinkoc/Code_of_Conduct/index.html" />
+    <link rel="alternate" hreflang="zh-TW" href="https://www.pinkoc.top/zh_tw/Wiki/Pinkoc/Code_of_Conduct/index.html" />
+    <link rel="alternate" hreflang="en" href="https://www.pinkoc.top/en_us/Wiki/Pinkoc/Code_of_Conduct/index.html" />
+    <link rel="alternate" hreflang="x-default" href="https://www.pinkoc.top/Wiki/Pinkoc/Code_of_Conduct/index.html" />
     <style>
+
 
 
 
@@ -820,6 +825,9 @@
             gap: 8px;
         }
 
+        .lang-menu-wrap {
+            position: relative;
+        }
         .lang-btn {
             display: flex;
             align-items: center;
@@ -845,447 +853,38 @@
             font-size: 14px;
             color: var(--accent);
         }
-
-        .modal-overlay {
+        .lang-menu {
             display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(6px);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-        }
-        .modal-overlay.active { display: flex; }
-
-        .modal-box {
-            background: var(--bg-modal);
-            border-radius: 24px;
-            padding: 36px 40px 34px;
-            max-width: 400px;
-            width: 90%;
-            box-shadow: var(--shadow-modal);
-            text-align: center;
-            position: relative;
-        }
-        .modal-box .close-btn {
             position: absolute;
-            top: 12px;
-            right: 16px;
-            background: none;
-            border: none;
-            font-size: 26px;
-            color: var(--text-muted);
-            cursor: pointer;
-            line-height: 1;
-            padding: 4px 8px;
-            font-family: inherit;
-        }
-        .modal-box .close-btn:hover { color: var(--text-primary); }
-        .modal-box .modal-icon { font-size: 40px; margin-bottom: 4px; }
-        .modal-box .modal-icon .qa-icon { color: var(--accent); }
-        .modal-box h3 {
-            font-size: 21px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 6px;
-        }
-        .modal-box .modal-desc {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .modal-options { display: flex; flex-direction: column; gap: 10px; }
-        .modal-options .modal-btn {
-            padding: 12px 18px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            border: 1px solid var(--border-modal);
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 150px;
             background: var(--bg-modal);
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 10px;
-            font-family: inherit;
-            text-decoration: none;
-        }
-        .modal-options .modal-btn:hover {
-            border-color: var(--accent);
-            background: var(--bg-hover, var(--qa-btn-bg));
-        }
-        .modal-options .modal-btn .qa-icon { font-size: 16px; color: var(--accent); }
-        .modal-options .modal-btn.is-active {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-        .modal-options .modal-btn.is-active::after {
-            content: '\2713';
-            margin-left: auto;
-            font-weight: 700;
-        }
-
-        .lead {
-            font-size: 15px;
-            color: var(--text-muted);
-        }
-        .rule-note {
-            font-size: 13px !important;
-            color: var(--text-muted) !important;
-            background: var(--bg-hover, transparent);
-            border-radius: 8px;
-            padding: 8px 12px;
-        }
-        .rule-group {
-            border: 1px solid var(--border-light);
+            border: 1px solid var(--border-modal);
             border-radius: 10px;
-            padding: 4px 18px 14px;
-            margin: 16px 0 20px;
+            box-shadow: var(--shadow-modal);
+            padding: 8px;
+            z-index: 900;
         }
-        .rule-title {
-            font-weight: 600 !important;
-            margin-top: 14px !important;
-        }
-        .mode-list {
-            list-style: none;
-            margin: 20px 0 !important;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .mode-list li {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 18px;
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
-            margin-bottom: 0 !important;
-            font-weight: 600;
-        }
-        .mode-list li .qa-icon {
-            font-size: 18px;
-            color: var(--accent);
-            flex: 0 0 auto;
-        }
-
-        /* ===== qa chrome additions (wiki, generated) ===== */
-        :root,
-        [data-theme="light"] {
-            --bg-modal: #ffffff;
-            --border-modal: #d0d7de;
-            --shadow-modal: 0 40px 80px rgba(0, 0, 0, 0.20);
-            --qa-btn-bg: #f6f8fa;
-        }
-        [data-theme="dark"] {
-            --bg-modal: #151b23;
-            --border-modal: #3d444d;
-            --shadow-modal: 0 40px 80px rgba(0, 0, 0, 0.60);
-            --qa-btn-bg: #21262d;
-        }
-
-        .wiki-header-actions {
+        .lang-menu.active { display: block; }
+        .lang-menu a {
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .lang-btn {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--qa-btn-bg);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-family: inherit;
-            white-space: nowrap;
-        }
-        .lang-btn:hover {
-            background: var(--bg-hover, var(--qa-btn-bg));
-            border-color: var(--text-secondary, var(--border-color));
-            transform: scale(1.03);
-        }
-        .lang-btn .qa-icon {
-            font-size: 14px;
-            color: var(--accent);
-        }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(6px);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-        }
-        .modal-overlay.active { display: flex; }
-
-        .modal-box {
-            background: var(--bg-modal);
-            border-radius: 24px;
-            padding: 36px 40px 34px;
-            max-width: 400px;
-            width: 90%;
-            box-shadow: var(--shadow-modal);
-            text-align: center;
-            position: relative;
-        }
-        .modal-box .close-btn {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            background: none;
-            border: none;
-            font-size: 26px;
-            color: var(--text-muted);
-            cursor: pointer;
-            line-height: 1;
-            padding: 4px 8px;
-            font-family: inherit;
-        }
-        .modal-box .close-btn:hover { color: var(--text-primary); }
-        .modal-box .modal-icon { font-size: 40px; margin-bottom: 4px; }
-        .modal-box .modal-icon .qa-icon { color: var(--accent); }
-        .modal-box h3 {
-            font-size: 21px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 6px;
-        }
-        .modal-box .modal-desc {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .modal-options { display: flex; flex-direction: column; gap: 10px; }
-        .modal-options .modal-btn {
-            padding: 12px 18px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            border: 1px solid var(--border-modal);
-            background: var(--bg-modal);
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 10px;
-            font-family: inherit;
-            text-decoration: none;
-        }
-        .modal-options .modal-btn:hover {
-            border-color: var(--accent);
-            background: var(--bg-hover, var(--qa-btn-bg));
-        }
-        .modal-options .modal-btn .qa-icon { font-size: 16px; color: var(--accent); }
-        .modal-options .modal-btn.is-active {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-        .modal-options .modal-btn.is-active::after {
-            content: '\2713';
-            margin-left: auto;
-            font-weight: 700;
-        }
-
-        .lead {
-            font-size: 15px;
-            color: var(--text-muted);
-        }
-        .rule-note {
-            font-size: 13px !important;
-            color: var(--text-muted) !important;
-            background: var(--bg-hover, transparent);
+            padding: 9px 14px;
             border-radius: 8px;
-            padding: 8px 12px;
-        }
-        .rule-group {
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
-            padding: 4px 18px 14px;
-            margin: 16px 0 20px;
-        }
-        .rule-title {
-            font-weight: 600 !important;
-            margin-top: 14px !important;
-        }
-        .mode-list {
-            list-style: none;
-            margin: 20px 0 !important;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .mode-list li {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 18px;
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
-            margin-bottom: 0 !important;
+            font-size: 14px;
             font-weight: 600;
-        }
-        .mode-list li .qa-icon {
-            font-size: 18px;
-            color: var(--accent);
-            flex: 0 0 auto;
-        }
-
-        /* ===== qa chrome additions (wiki, generated) ===== */
-        :root,
-        [data-theme="light"] {
-            --bg-modal: #ffffff;
-            --border-modal: #d0d7de;
-            --shadow-modal: 0 40px 80px rgba(0, 0, 0, 0.20);
-            --qa-btn-bg: #f6f8fa;
-        }
-        [data-theme="dark"] {
-            --bg-modal: #151b23;
-            --border-modal: #3d444d;
-            --shadow-modal: 0 40px 80px rgba(0, 0, 0, 0.60);
-            --qa-btn-bg: #21262d;
-        }
-
-        .wiki-header-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .lang-btn {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--qa-btn-bg);
             color: var(--text-primary);
-            border: 1px solid var(--border-color);
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-family: inherit;
-            white-space: nowrap;
-        }
-        .lang-btn:hover {
-            background: var(--bg-hover, var(--qa-btn-bg));
-            border-color: var(--text-secondary, var(--border-color));
-            transform: scale(1.03);
-        }
-        .lang-btn .qa-icon {
-            font-size: 14px;
-            color: var(--accent);
-        }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(6px);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-        }
-        .modal-overlay.active { display: flex; }
-
-        .modal-box {
-            background: var(--bg-modal);
-            border-radius: 24px;
-            padding: 36px 40px 34px;
-            max-width: 400px;
-            width: 90%;
-            box-shadow: var(--shadow-modal);
-            text-align: center;
-            position: relative;
-        }
-        .modal-box .close-btn {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            background: none;
-            border: none;
-            font-size: 26px;
-            color: var(--text-muted);
-            cursor: pointer;
-            line-height: 1;
-            padding: 4px 8px;
-            font-family: inherit;
-        }
-        .modal-box .close-btn:hover { color: var(--text-primary); }
-        .modal-box .modal-icon { font-size: 40px; margin-bottom: 4px; }
-        .modal-box .modal-icon .qa-icon { color: var(--accent); }
-        .modal-box h3 {
-            font-size: 21px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 6px;
-        }
-        .modal-box .modal-desc {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .modal-options { display: flex; flex-direction: column; gap: 10px; }
-        .modal-options .modal-btn {
-            padding: 12px 18px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            border: 1px solid var(--border-modal);
-            background: var(--bg-modal);
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 10px;
-            font-family: inherit;
             text-decoration: none;
+            transition: background 0.2s ease;
         }
-        .modal-options .modal-btn:hover {
-            border-color: var(--accent);
-            background: var(--bg-hover, var(--qa-btn-bg));
-        }
-        .modal-options .modal-btn .qa-icon { font-size: 16px; color: var(--accent); }
-        .modal-options .modal-btn.is-active {
-            border-color: var(--accent);
+        .lang-menu a:hover { background: var(--bg-hover, var(--qa-btn-bg)); }
+        .lang-menu a.is-active {
             color: var(--accent);
+            pointer-events: none;
         }
-        .modal-options .modal-btn.is-active::after {
+        .lang-menu a.is-active::after {
             content: '\2713';
             margin-left: auto;
             font-weight: 700;
@@ -1380,10 +979,20 @@
             <div class="content-header">
                 <div class="breadcrumb"><i class="qa-icon qa-icon--folder-open" aria-hidden="true"></i> <span data-i18n="wiki.crumb.doc">文档</span> / <span data-i18n="wiki.nav.rules">规则</span></div>
                 <div class="wiki-header-actions">
-                    <button class="lang-btn" id="langToggle" aria-label="切换语言" data-i18n-attr="aria-label:lang.toggle">
-                        <i class="qa-icon qa-icon--globe"></i>
-                        <span data-qa-lang-label>中文</span>
-                    </button>
+            <div class="lang-menu-wrap">
+                <button class="lang-btn" id="langToggle" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="langMenu"
+                        aria-label="切换语言" data-i18n-attr="aria-label:lang.toggle">
+                    <i class="fas fa-globe"></i>
+                    <span>简体中文</span>
+                </button>
+                <div class="lang-menu" id="langMenu" role="menu" aria-label="切换语言"
+                     data-i18n-attr="aria-label:lang.toggle">
+                <a href="https://www.pinkoc.top/Wiki/Pinkoc/Code_of_Conduct/index.html" lang="zh-CN" hreflang="zh-CN" class="is-active" aria-current="true">简体中文</a>
+                <a href="https://www.pinkoc.top/zh_tw/Wiki/Pinkoc/Code_of_Conduct/index.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a>
+                <a href="https://www.pinkoc.top/en_us/Wiki/Pinkoc/Code_of_Conduct/index.html" lang="en" hreflang="en">English</a>
+                </div>
+            </div>
                     <button class="theme-toggle" id="themeToggle" aria-label="切换主题" data-i18n-attr="aria-label:wiki.theme">
                         <span class="icon" id="themeIcon"><i class="qa-icon qa-icon--sun"></i></span>
                     </button>
@@ -1442,16 +1051,6 @@
         </main>
     </div>
 
-    <div class="modal-overlay" id="langModal">
-        <div class="modal-box">
-            <button class="close-btn" id="langModalCloseBtn">&times;</button>
-            <div class="modal-icon"><i class="qa-icon qa-icon--globe" aria-hidden="true"></i></div>
-            <h3 data-i18n="lang.title">选择语言</h3>
-            <p class="modal-desc" data-i18n="lang.desc">选择你的语言</p>
-            <div class="modal-options" data-qa-lang-list></div>
-        </div>
-    </div>
-
     <script src="../../../assets/i18n-data.js"></script>
     <script src="../../../assets/i18n.js"></script>
     <script>
@@ -1485,34 +1084,26 @@
             setTheme(saved || 'light');
 
             var langToggle = document.getElementById('langToggle');
-            var langModal = document.getElementById('langModal');
-            var langModalCloseBtn = document.getElementById('langModalCloseBtn');
+            var langMenu = document.getElementById('langMenu');
 
-            function openLangModal() {
-                if (!langModal) return;
-                langModal.classList.add('active');
-                document.body.style.overflow = 'hidden';
+            function closeLangMenu() {
+                if (!langMenu) return;
+                langMenu.classList.remove('active');
+                if (langToggle) langToggle.setAttribute('aria-expanded', 'false');
             }
-            function closeLangModal() {
-                if (!langModal) return;
-                langModal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-            if (langToggle) {
+            if (langToggle && langMenu) {
                 langToggle.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    openLangModal();
+                    var open = langMenu.classList.toggle('active');
+                    langToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                document.addEventListener('click', function(e) {
+                    if (!langMenu.contains(e.target) && e.target !== langToggle) closeLangMenu();
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') closeLangMenu();
                 });
             }
-            if (langModalCloseBtn) langModalCloseBtn.addEventListener('click', closeLangModal);
-            if (langModal) {
-                langModal.addEventListener('click', function(e) {
-                    if (e.target === langModal) closeLangModal();
-                });
-            }
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && langModal && langModal.classList.contains('active')) closeLangModal();
-            });
 
             QA_I18N.init();
         })();

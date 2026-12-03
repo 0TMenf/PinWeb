@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-qa-locale="zh-CN">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="assets/qa-icons.css" />
     <link rel="stylesheet" href="assets/site.css" />
+    <link rel="alternate" hreflang="zh-CN" href="https://www.pinkoc.top/project.html" />
+    <link rel="alternate" hreflang="zh-TW" href="https://www.pinkoc.top/zh_tw/project.html" />
+    <link rel="alternate" hreflang="en" href="https://www.pinkoc.top/en_us/project.html" />
+    <link rel="alternate" hreflang="x-default" href="https://www.pinkoc.top/project.html" />
     <style>
 
         :root {
@@ -761,6 +765,9 @@
 
 
         /* ===== qa chrome additions (generated) ===== */
+        .lang-menu-wrap {
+            position: relative;
+        }
         .lang-btn {
             display: flex;
             align-items: center;
@@ -785,6 +792,42 @@
         .lang-btn i {
             font-size: 16px;
             color: var(--text-highlight);
+        }
+        .lang-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 150px;
+            background: var(--bg-modal);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+            padding: 8px;
+            z-index: 900;
+        }
+        .lang-menu.active { display: block; }
+        .lang-menu a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+        .lang-menu a:hover { background: var(--bg-btn); }
+        .lang-menu a.is-active {
+            color: var(--text-highlight);
+            pointer-events: none;
+        }
+        .lang-menu a.is-active::after {
+            content: '\2713';
+            margin-left: auto;
+            font-weight: 700;
         }
 
         .modal-overlay {
@@ -928,6 +971,12 @@
             font-weight: 700;
             color: var(--text-highlight);
         }
+        .about-body p a {
+            color: var(--text-highlight);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .about-body p a:hover { text-decoration: underline; }
 
         .back-link {
             width: 100%;
@@ -968,10 +1017,21 @@
         </div>
 
         <div class="nav-center">
-            <button class="lang-btn" id="langToggle" aria-label="切换语言" data-i18n-attr="aria-label:lang.toggle">
-                <i class="fas fa-globe"></i>
-                <span data-qa-lang-label>中文</span>
-            </button>
+            <div class="lang-menu-wrap">
+                <button class="lang-btn" id="langToggle" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="langMenu"
+                        aria-label="切换语言" data-i18n-attr="aria-label:lang.toggle">
+                    <i class="fas fa-globe"></i>
+                    <span>简体中文</span>
+                </button>
+                <div class="lang-menu" id="langMenu" role="menu" aria-label="切换语言"
+                     data-i18n-attr="aria-label:lang.toggle">
+                <a href="https://www.pinkoc.top/project.html" lang="zh-CN" hreflang="zh-CN" class="is-active" aria-current="true">简体中文</a>
+                <a href="https://www.pinkoc.top/zh_tw/project.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a>
+                <a href="https://www.pinkoc.top/en_us/project.html" lang="en" hreflang="en">English</a>
+                </div>
+            </div>
+
 
             <button class="theme-toggle" id="themeToggle" aria-label="切换深色模式" data-i18n-attr="aria-label:theme.toggle">
                 <i class="fas fa-moon" id="themeIcon"></i>
@@ -1013,7 +1073,7 @@
                 <span class="project-arrow"><i class="fas fa-chevron-right"></i></span>
             </a>
 
-            <a href="zh_CN/nlwm/index.html" class="project-item">
+            <a href="nlwm/index.html" class="project-item">
                 <span class="project-icon"><i class="qa-icon qa-icon--flask"></i></span>
                 <span class="project-text">
                     <span class="project-title" data-i18n="project.item.nailong">奶龙文明</span>
@@ -1036,16 +1096,6 @@
             <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span> · <a href="index.html" data-i18n="footer.back">回到首页</a>
         </div>
 
-    </div>
-
-    <div class="modal-overlay" id="langModal">
-        <div class="modal-box">
-            <button class="close-btn" id="langModalCloseBtn">&times;</button>
-            <div class="modal-icon"><i class="qa-icon qa-icon--globe" aria-hidden="true"></i></div>
-            <h3 data-i18n="lang.title">选择语言</h3>
-            <p class="modal-desc" data-i18n="lang.desc">选择你的语言</p>
-            <div class="modal-options" data-qa-lang-list></div>
-        </div>
     </div>
 
     <script src="assets/i18n-data.js"></script>
@@ -1075,37 +1125,30 @@
                 });
             }
 
+            // Language menu: the page's locale is fixed by its directory, the
+            // menu simply links to the sibling trees.
             var langToggle = document.getElementById('langToggle');
-            var langModal = document.getElementById('langModal');
-            var langModalCloseBtn = document.getElementById('langModalCloseBtn');
+            var langMenu = document.getElementById('langMenu');
 
-            function openLangModal() {
-                if (!langModal) return;
-                langModal.classList.add('active');
-                document.body.style.overflow = 'hidden';
+            function closeLangMenu() {
+                if (!langMenu) return;
+                langMenu.classList.remove('active');
+                if (langToggle) langToggle.setAttribute('aria-expanded', 'false');
             }
 
-            function closeLangModal() {
-                if (!langModal) return;
-                langModal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-
-            if (langToggle) {
+            if (langToggle && langMenu) {
                 langToggle.addEventListener('click', function (e) {
                     e.stopPropagation();
-                    openLangModal();
+                    var open = langMenu.classList.toggle('active');
+                    langToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!langMenu.contains(e.target) && e.target !== langToggle) closeLangMenu();
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') closeLangMenu();
                 });
             }
-            if (langModalCloseBtn) langModalCloseBtn.addEventListener('click', closeLangModal);
-            if (langModal) {
-                langModal.addEventListener('click', function (e) {
-                    if (e.target === langModal) closeLangModal();
-                });
-            }
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && langModal && langModal.classList.contains('active')) closeLangModal();
-            });
 
             /* no join modal on this page */
 

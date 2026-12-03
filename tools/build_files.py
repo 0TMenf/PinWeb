@@ -1,29 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-Generate the two PinFiles / 机房偷玩 pages.
+Generate the two PinFiles / 机房偷玩 pages - into all three language trees
+(root = zh-CN, zh_tw/, en_us/).
 
-Fixes applied on top of the originals:
-  * nav / breadcrumb links now resolve from the page's own depth,
-  * the second file entry was outside of `.file-grid` (broken markup),
-  * every string is i18n-driven and every pictograph is a qa-icon.
+The page CSS is reused verbatim from the .build/jftw.css.bak snapshot.
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chrome import (  # noqa: E402
-    ROOT, extract_style, build_page, join_button, ZH,
+    ROOT, build_page, join_button, ZH,
 )
 
-CSS_JFTW = extract_style(os.path.join(ROOT, 'PinFiles', 'jftw', 'index.html'))
+CSS_JFTW = open(os.path.join(ROOT, '.build', 'jftw.css.bak'), encoding='utf-8').read()
 
 ZIP_OMC = 'https://cdn.gh-proxy.org/https://github.com/0TMenf/PinFiles/releases/download/1MWT/2612S.zip'
-
-
-def navbar_files(prefix, active):
-    from chrome import navbar
-    return navbar(prefix, active)
-
 
 JFTW_BODY = """    <div class="container" id="app">
 
@@ -32,7 +24,7 @@ JFTW_BODY = """    <div class="container" id="app">
             <h1><i class="fas fa-cloud-download-alt"></i> PinFiles</h1>
             <div class="path">
                 <i class="fas fa-folder-open"></i>
-                / <a href="%(prefix)sresources.html">*</a>
+                / <a href="%(res)s" data-i18n="files.crumb.root">*</a>
                 / <span data-i18n="files.crumb.jftw">机房偷玩</span>
             </div>
         </div>
@@ -70,11 +62,7 @@ JFTW_BODY = """    <div class="container" id="app">
         </div>
 
     </div>
-""" % {
-    'prefix': '../../',
-    'omc': ZIP_OMC,
-    'join': join_button('thinking', 'join.button', ZH['join.button']),
-}
+"""
 
 V4_BODY = """    <div class="container" id="app">
 
@@ -83,7 +71,7 @@ V4_BODY = """    <div class="container" id="app">
             <h1><i class="fas fa-cloud-download-alt"></i> PinFiles</h1>
             <div class="path">
                 <i class="fas fa-folder-open"></i>
-                / <a href="../../../resources.html" data-i18n="files.crumb.resources">资源</a>
+                / <a href="%(res)s" data-i18n="files.crumb.resources">资源</a>
                 / <a href="../index.html" data-i18n="files.crumb.jftw">机房偷玩</a>
                 / <span data-i18n="files.item2.name">APD-v4.0.0|机房偷玩整合包 17游戏[无需联网].zip</span>
             </div>
@@ -129,12 +117,29 @@ V4_BODY = """    <div class="container" id="app">
     </div>
 """
 
+# (tree dir, extra asset prefix, jftw breadcrumb link, V4 breadcrumb link)
+TREES = [
+    ('', '', '../../resources.html', '../../../resources.html'),
+    ('zh_tw/', '../', '../../../resources.html', '../../../../resources.html'),
+    ('en_us/', '../', '../../../resources.html', '../../../../resources.html'),
+]
+
 
 def main():
-    build_page('PinFiles/jftw/index.html', '../../', 'files.title', 'PinFiles',
-               CSS_JFTW, JFTW_BODY, with_join=True, active='nav.resources')
-    build_page('PinFiles/jftw/V4.0.0/index.html', '../../../', 'files.title', 'PinFiles',
-               CSS_JFTW, V4_BODY, with_join=False, active='nav.resources')
+    for tree, extra, jftw_res, v4_res in TREES:
+        jftw_body = (JFTW_BODY % {
+            'res': jftw_res,
+            'omc': ZIP_OMC,
+            'join': join_button('thinking', 'join.button', ZH['join.button']),
+        })
+        out_path = tree + 'PinFiles/jftw/index.html'
+        build_page(out_path, extra + '../../', 'files.title', 'PinFiles',
+                   CSS_JFTW, jftw_body, with_join=True, active='nav.resources')
+
+        v4_body = V4_BODY % {'res': v4_res}
+        v4_path = tree + 'PinFiles/jftw/V4.0.0/index.html'
+        build_page(v4_path, extra + '../../../', 'files.title', 'PinFiles',
+                   CSS_JFTW, v4_body, with_join=False, active='nav.resources')
 
 
 if __name__ == '__main__':

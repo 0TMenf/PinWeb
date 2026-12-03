@@ -1,31 +1,26 @@
 # -*- coding: utf-8 -*-
 """
 Generate the four Wiki pages (home / quick start / rules / game modes) plus a
-Wiki landing redirect.
+Wiki landing redirect - into all three language trees (root = zh-CN,
+zh_tw/, en_us/).
 
-The wiki CSS is reused verbatim from the original home page; the markup is
-rebuilt so every string is i18n-driven and every glyph is a qa-icon. The ten
-dead `example3.html` links in the sidebar become anchors into the new Game
-modes page.
+The wiki CSS is reused verbatim from the original home page (snapshot in
+.build/wiki.css.bak); the markup is rebuilt so every string is i18n-driven
+and every glyph is a qa-icon. The ten dead `example3.html` links in the
+sidebar became anchors into the new Game modes page.
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from chrome import ROOT, extract_style  # noqa: E402
+from chrome import (  # noqa: E402
+    ROOT, extract_style, page_locale_and_rel, lang_menu_html,
+    MIRROR_LANGS, SITE_URL, ZH,
+)
 
-WIKI_HOME = os.path.join(ROOT, 'Wiki', 'Pinkoc', 'index.html')
-CSS_WIKI = extract_style(WIKI_HOME)
-# The original stylesheet kept the sun/moon glyphs inside two unused custom
-# properties; the theme icon is now rendered as a qa-icon by the page script,
-# so drop the emoji from the CSS entirely.
-CSS_WIKI = CSS_WIKI.replace("--theme-icon: '☀️';", "--theme-icon: '';")
-CSS_WIKI = CSS_WIKI.replace("--theme-icon: '🌙';", "--theme-icon: '';")
+CSS_WIKI = open(os.path.join(ROOT, '.build', 'wiki.css.bak'), encoding='utf-8').read()
 
-ZH = {
-    'lang.toggle': '切换语言',
-    'lang.title': '选择语言',
-    'lang.desc': '选择你的语言',
+ZH_LABELS = {
     'wiki.theme': '切换主题',
     'wiki.toc': '目录',
     'wiki.nav.home': '首页',
@@ -71,6 +66,9 @@ CHROME_CSS_WIKI = """
             gap: 8px;
         }
 
+        .lang-menu-wrap {
+            position: relative;
+        }
         .lang-btn {
             display: flex;
             align-items: center;
@@ -96,89 +94,38 @@ CHROME_CSS_WIKI = """
             font-size: 14px;
             color: var(--accent);
         }
-
-        .modal-overlay {
+        .lang-menu {
             display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(6px);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-        }
-        .modal-overlay.active { display: flex; }
-
-        .modal-box {
-            background: var(--bg-modal);
-            border-radius: 24px;
-            padding: 36px 40px 34px;
-            max-width: 400px;
-            width: 90%;
-            box-shadow: var(--shadow-modal);
-            text-align: center;
-            position: relative;
-        }
-        .modal-box .close-btn {
             position: absolute;
-            top: 12px;
-            right: 16px;
-            background: none;
-            border: none;
-            font-size: 26px;
-            color: var(--text-muted);
-            cursor: pointer;
-            line-height: 1;
-            padding: 4px 8px;
-            font-family: inherit;
-        }
-        .modal-box .close-btn:hover { color: var(--text-primary); }
-        .modal-box .modal-icon { font-size: 40px; margin-bottom: 4px; }
-        .modal-box .modal-icon .qa-icon { color: var(--accent); }
-        .modal-box h3 {
-            font-size: 21px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 6px;
-        }
-        .modal-box .modal-desc {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .modal-options { display: flex; flex-direction: column; gap: 10px; }
-        .modal-options .modal-btn {
-            padding: 12px 18px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            border: 1px solid var(--border-modal);
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 150px;
             background: var(--bg-modal);
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: all 0.2s ease;
+            border: 1px solid var(--border-modal);
+            border-radius: 10px;
+            box-shadow: var(--shadow-modal);
+            padding: 8px;
+            z-index: 900;
+        }
+        .lang-menu.active { display: block; }
+        .lang-menu a {
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            gap: 10px;
-            font-family: inherit;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
             text-decoration: none;
+            transition: background 0.2s ease;
         }
-        .modal-options .modal-btn:hover {
-            border-color: var(--accent);
-            background: var(--bg-hover, var(--qa-btn-bg));
-        }
-        .modal-options .modal-btn .qa-icon { font-size: 16px; color: var(--accent); }
-        .modal-options .modal-btn.is-active {
-            border-color: var(--accent);
+        .lang-menu a:hover { background: var(--bg-hover, var(--qa-btn-bg)); }
+        .lang-menu a.is-active {
             color: var(--accent);
+            pointer-events: none;
         }
-        .modal-options .modal-btn.is-active::after {
+        .lang-menu a.is-active::after {
             content: '\\2713';
             margin-left: auto;
             font-weight: 700;
@@ -239,7 +186,7 @@ def sidebar(wiki_prefix, active, open_dropdown):
             '                <a href="%s%s"%s>\n'
             '                    <span class="nav-icon"><i class="qa-icon qa-icon--%s"></i></span><span data-i18n="%s">%s</span>\n'
             '                </a>\n'
-        ) % (wiki_prefix, href, cls, icon, key, ZH[key])
+        ) % (wiki_prefix, href, cls, icon, key, ZH_LABELS[key])
 
     rows = [item('wiki.nav.home', 'index.html', 'house', active == 'home')]
     rows.append(item('wiki.nav.start', 'Getting_To_Start/index.html', 'rocket', active == 'start'))
@@ -250,7 +197,7 @@ def sidebar(wiki_prefix, active, open_dropdown):
         key = 'wiki.gameplay.mode%d' % i
         drop.append(
             '                      <a href="%sGameplay/index.html#mode%d" class="nav-item sub-item"><span data-i18n="%s">%s</span></a>\n'
-            % (wiki_prefix, i, key, ZH[key])
+            % (wiki_prefix, i, key, ZH_LABELS[key])
         )
     summary_cls = ' class="nav-item active"' if active == 'gameplay' else ' class="nav-item"'
     rows.append((
@@ -261,7 +208,7 @@ def sidebar(wiki_prefix, active, open_dropdown):
         '                    </summary>\n'
         '%s'
         '                </details>\n'
-    ) % (' open' if open_dropdown else '', summary_cls, ZH['wiki.nav.gameplay'], ''.join(drop)))
+    ) % (' open' if open_dropdown else '', summary_cls, ZH_LABELS['wiki.nav.gameplay'], ''.join(drop)))
 
     return (
         '    <div class="wiki-container">\n'
@@ -276,19 +223,16 @@ def sidebar(wiki_prefix, active, open_dropdown):
         '%s'
         '            </nav>\n'
         '        </aside>\n'
-    ) % (ZH['wiki.toc'], ''.join(rows))
+    ) % (ZH_LABELS['wiki.toc'], ''.join(rows))
 
 
-def content_header(wiki_prefix, crumb_key, crumb_fallback):
+def content_header(menu_html, crumb_key, crumb_fallback):
     return (
         '        <main class="content-area">\n'
         '            <div class="content-header">\n'
         '                <div class="breadcrumb"><i class="qa-icon qa-icon--folder-open" aria-hidden="true"></i> <span data-i18n="wiki.crumb.doc">%s</span> / <span data-i18n="%s">%s</span></div>\n'
         '                <div class="wiki-header-actions">\n'
-        '                    <button class="lang-btn" id="langToggle" aria-label="%s" data-i18n-attr="aria-label:lang.toggle">\n'
-        '                        <i class="qa-icon qa-icon--globe"></i>\n'
-        '                        <span data-qa-lang-label>中文</span>\n'
-        '                    </button>\n'
+        '%s'
         '                    <button class="theme-toggle" id="themeToggle" aria-label="%s" data-i18n-attr="aria-label:wiki.theme">\n'
         '                        <span class="icon" id="themeIcon"><i class="qa-icon qa-icon--sun"></i></span>\n'
         '                    </button>\n'
@@ -301,8 +245,8 @@ def content_header(wiki_prefix, crumb_key, crumb_fallback):
         '                </div>\n'
         '            </div>\n'
     ) % (
-        ZH['wiki.crumb.doc'], crumb_key, crumb_fallback,
-        ZH['lang.toggle'], ZH['wiki.theme'], '%s',
+        ZH_LABELS['wiki.crumb.doc'], crumb_key, crumb_fallback,
+        menu_html, ZH_LABELS['wiki.theme'], '%s',
     )
 
 
@@ -320,7 +264,7 @@ def content_footer(prev_href, prev_disabled, next_href, next_disabled):
         '            </div>\n'
         '        </main>\n'
         '    </div>\n'
-    ) % (prev_href, prev_cls, ZH['wiki.prev'], next_href, next_cls, ZH['wiki.next'])
+    ) % (prev_href, prev_cls, ZH_LABELS['wiki.prev'], next_href, next_cls, ZH_LABELS['wiki.next'])
 
 
 WIKI_SCRIPT = """    <script>
@@ -354,57 +298,52 @@ WIKI_SCRIPT = """    <script>
             setTheme(saved || 'light');
 
             var langToggle = document.getElementById('langToggle');
-            var langModal = document.getElementById('langModal');
-            var langModalCloseBtn = document.getElementById('langModalCloseBtn');
+            var langMenu = document.getElementById('langMenu');
 
-            function openLangModal() {
-                if (!langModal) return;
-                langModal.classList.add('active');
-                document.body.style.overflow = 'hidden';
+            function closeLangMenu() {
+                if (!langMenu) return;
+                langMenu.classList.remove('active');
+                if (langToggle) langToggle.setAttribute('aria-expanded', 'false');
             }
-            function closeLangModal() {
-                if (!langModal) return;
-                langModal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-            if (langToggle) {
+            if (langToggle && langMenu) {
                 langToggle.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    openLangModal();
+                    var open = langMenu.classList.toggle('active');
+                    langToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                document.addEventListener('click', function(e) {
+                    if (!langMenu.contains(e.target) && e.target !== langToggle) closeLangMenu();
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') closeLangMenu();
                 });
             }
-            if (langModalCloseBtn) langModalCloseBtn.addEventListener('click', closeLangModal);
-            if (langModal) {
-                langModal.addEventListener('click', function(e) {
-                    if (e.target === langModal) closeLangModal();
-                });
-            }
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && langModal && langModal.classList.contains('active')) closeLangModal();
-            });
 
             QA_I18N.init();
         })();
     </script>
 """
 
-LANG_MODAL_WIKI = """    <div class="modal-overlay" id="langModal">
-        <div class="modal-box">
-            <button class="close-btn" id="langModalCloseBtn">&times;</button>
-            <div class="modal-icon"><i class="qa-icon qa-icon--globe" aria-hidden="true"></i></div>
-            <h3 data-i18n="lang.title">%s</h3>
-            <p class="modal-desc" data-i18n="lang.desc">%s</p>
-            <div class="modal-options" data-qa-lang-list></div>
-        </div>
-    </div>
-""" % (ZH['lang.title'], ZH['lang.desc'])
-
 
 def build_wiki_page(out_path, asset_prefix, wiki_prefix, active, crumb_key, crumb_fallback,
                     doc_attr, doc_fallback, content, prev, next_):
+    locale, rel_path = page_locale_and_rel(out_path)
+    menu_html = lang_menu_html(rel_path, locale)
+
+    hreflang = []
+    for code, prefix in MIRROR_LANGS:
+        hreflang.append(
+            '    <link rel="alternate" hreflang="%s" href="%s%s%s" />'
+            % (code, SITE_URL, prefix, rel_path)
+        )
+    hreflang.append(
+        '    <link rel="alternate" hreflang="x-default" href="%s%s" />'
+        % (SITE_URL, rel_path)
+    )
+
     head = (
         '<!DOCTYPE html>\n'
-        '<html lang="zh-CN" data-theme="light">\n'
+        '<html lang="%s" data-qa-locale="%s" data-theme="light">\n'
         '<head>\n'
         '    <meta charset="UTF-8" />\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
@@ -412,12 +351,14 @@ def build_wiki_page(out_path, asset_prefix, wiki_prefix, active, crumb_key, crum
         '    <link rel="icon" href="%sPinkoc.png" type="image/x-icon" />\n'
         '    <link rel="stylesheet" href="%sassets/qa-icons.css" />\n'
         '    <link rel="stylesheet" href="%sassets/site.css" />\n'
+        '%s\n'
         '    <style>\n'
         '%s'
         '%s'
         '    </style>\n'
         '</head>\n'
-    ) % (doc_attr, doc_fallback, asset_prefix, asset_prefix, asset_prefix, CSS_WIKI, CHROME_CSS_WIKI)
+    ) % (locale, locale, doc_attr, doc_fallback, asset_prefix, asset_prefix,
+         asset_prefix, '\n'.join(hreflang), CSS_WIKI, CHROME_CSS_WIKI)
 
     prev_href, prev_disabled = prev
     next_href, next_disabled = next_
@@ -427,11 +368,9 @@ def build_wiki_page(out_path, asset_prefix, wiki_prefix, active, crumb_key, crum
         '<body>\n\n',
         sidebar(wiki_prefix, active, active == 'gameplay'),
         '\n',
-        content_header(wiki_prefix, crumb_key, crumb_fallback) % content,
+        content_header(menu_html, crumb_key, crumb_fallback) % content,
         '\n',
         content_footer(prev_href, prev_disabled, next_href, next_disabled),
-        '\n',
-        LANG_MODAL_WIKI,
         '\n',
         '    <script src="%sassets/i18n-data.js"></script>\n' % asset_prefix,
         '    <script src="%sassets/i18n.js"></script>\n' % asset_prefix,
@@ -453,7 +392,7 @@ HOME_CONTENT = """                    <h1 data-i18n="wiki.home.h1">欢迎!</h1>
                     <p data-i18n-html="wiki.home.p">这是 <strong>Pinkoc 土豆群组</strong> 的 Wiki 文档。<br />如果你想看其他文档，而不是 <strong>Pinkoc 土豆群组</strong> 的文档。<br />你应该前往 <strong><a href="../../project.html">项目</a></strong></p>
                     <h3 data-i18n="wiki.home.h3">随便看看?</h3>
                     <p data-i18n="wiki.home.todo">待补充</p>
-                    <img src="../../Photos/滑稽.png" alt="喵" data-i18n-attr="alt:wiki.home.imgAlt" style="max-width:300px;" />
+                    <img src="/Photos/滑稽.png" alt="喵" data-i18n-attr="alt:wiki.home.imgAlt" style="max-width:300px;" />
 """
 
 START_CONTENT = """                    <h1 data-i18n="wiki.start.h1">快速开始</h1>
@@ -512,50 +451,39 @@ for i, icon in enumerate(MODE_ICONS, start=1):
     key = 'wiki.gameplay.mode%d' % i
     GAMEPLAY_CONTENT.append(
         '                      <li id="mode%d"><i class="qa-icon qa-icon--%s" aria-hidden="true"></i><span data-i18n="%s">%s</span></li>\n'
-        % (i, icon, key, ZH[key])
+        % (i, icon, key, ZH_LABELS[key])
     )
 GAMEPLAY_CONTENT.append('                    </ul>\n')
 GAMEPLAY_CONTENT = ''.join(GAMEPLAY_CONTENT)
 
+# ---------------------------------------------------------------------------
+# emit into the three trees
+# ---------------------------------------------------------------------------
+TREES = [
+    ('zh-CN', '', ''),
+    ('zh-TW', 'zh_tw/', '../'),
+    ('en', 'en_us/', '../'),
+]
 
-def main():
-    build_wiki_page(
-        'Wiki/Pinkoc/index.html', '../../', '', 'home',
-        'wiki.crumb.home', ZH['wiki.nav.home'],
-        'wiki.docTitle.home', '首页 - Wiki 文档',
-        HOME_CONTENT,
-        prev=('#', True), next_=('Getting_To_Start/index.html', False),
-    )
-    build_wiki_page(
-        'Wiki/Pinkoc/Getting_To_Start/index.html', '../../../', '../', 'start',
-        'wiki.nav.start', ZH['wiki.nav.start'],
-        'wiki.docTitle.start', '快速开始 - Wiki 文档',
-        START_CONTENT,
-        prev=('../index.html', False), next_=('../Code_of_Conduct/index.html', False),
-    )
-    build_wiki_page(
-        'Wiki/Pinkoc/Code_of_Conduct/index.html', '../../../', '../', 'rules',
-        'wiki.nav.rules', ZH['wiki.nav.rules'],
-        'wiki.docTitle.rules', '规则 - Wiki 文档',
-        RULES_CONTENT,
-        prev=('../Getting_To_Start/index.html', False), next_=('../Gameplay/index.html', False),
-    )
-    build_wiki_page(
-        'Wiki/Pinkoc/Gameplay/index.html', '../../../', '../', 'gameplay',
-        'wiki.nav.gameplay', ZH['wiki.nav.gameplay'],
-        'wiki.docTitle.gameplay', '关于玩法 - Wiki 文档',
-        GAMEPLAY_CONTENT,
-        prev=('../Code_of_Conduct/index.html', False), next_=('#', True),
-    )
 
-    landing = (
+def emit_wiki(page_rel, asset_prefix_root, wiki_prefix, active, crumb_key,
+              crumb_fallback, doc_attr, doc_fallback, content, prev, next_):
+    for _locale, tree, extra in TREES:
+        out_path = tree + page_rel
+        asset_prefix = asset_prefix_root if not tree else (extra + asset_prefix_root)
+        build_wiki_page(out_path, asset_prefix, wiki_prefix, active, crumb_key,
+                        crumb_fallback, doc_attr, doc_fallback, content, prev, next_)
+
+
+def landing(tree, extra):
+    return (
         '<!DOCTYPE html>\n'
-        '<html lang="zh-CN">\n'
+        '<html lang="%s" data-qa-locale="%s">\n'
         '<head>\n'
         '    <meta charset="UTF-8" />\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
         '    <meta http-equiv="refresh" content="0; url=Pinkoc/index.html" />\n'
-        '    <link rel="icon" href="../Pinkoc.png" type="image/x-icon" />\n'
+        '    <link rel="icon" href="%sPinkoc.png" type="image/x-icon" />\n'
         '    <title>Pinkoc Wiki</title>\n'
         '</head>\n'
         '<body>\n'
@@ -563,10 +491,60 @@ def main():
         '</body>\n'
         '</html>\n'
     )
-    out = os.path.join(ROOT, 'Wiki', 'index.html')
-    with open(out, 'w', encoding='utf-8', newline='\n') as fh:
-        fh.write(landing)
-    print('wrote Wiki/index.html (landing redirect)')
+
+
+def main():
+    emit_wiki(
+        'Wiki/Pinkoc/index.html', '../../', '', 'home',
+        'wiki.crumb.home', ZH_LABELS['wiki.nav.home'],
+        'wiki.docTitle.home', '首页 - Wiki 文档',
+        HOME_CONTENT,
+        prev=('#', True), next_=('Getting_To_Start/index.html', False),
+    )
+    emit_wiki(
+        'Wiki/Pinkoc/Getting_To_Start/index.html', '../../../', '../', 'start',
+        'wiki.nav.start', ZH_LABELS['wiki.nav.start'],
+        'wiki.docTitle.start', '快速开始 - Wiki 文档',
+        START_CONTENT,
+        prev=('../index.html', False), next_=('../Code_of_Conduct/index.html', False),
+    )
+    emit_wiki(
+        'Wiki/Pinkoc/Code_of_Conduct/index.html', '../../../', '../', 'rules',
+        'wiki.nav.rules', ZH_LABELS['wiki.nav.rules'],
+        'wiki.docTitle.rules', '规则 - Wiki 文档',
+        RULES_CONTENT,
+        prev=('../Getting_To_Start/index.html', False), next_=('../Gameplay/index.html', False),
+    )
+    emit_wiki(
+        'Wiki/Pinkoc/Gameplay/index.html', '../../../', '../', 'gameplay',
+        'wiki.nav.gameplay', ZH_LABELS['wiki.nav.gameplay'],
+        'wiki.docTitle.gameplay', '关于玩法 - Wiki 文档',
+        GAMEPLAY_CONTENT,
+        prev=('../Code_of_Conduct/index.html', False), next_=('#', True),
+    )
+
+    for locale, tree, extra in TREES:
+        html_lang = {'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'en': 'en'}[locale]
+        landing_html = (
+            '<!DOCTYPE html>\n'
+            '<html lang="%s" data-qa-locale="%s">\n'
+            '<head>\n'
+            '    <meta charset="UTF-8" />\n'
+            '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
+            '    <meta http-equiv="refresh" content="0; url=Pinkoc/index.html" />\n'
+            '    <link rel="icon" href="%sPinkoc.png" type="image/x-icon" />\n'
+            '    <title>Pinkoc Wiki</title>\n'
+            '</head>\n'
+            '<body>\n'
+            '    <p><a href="Pinkoc/index.html">Pinkoc Wiki</a></p>\n'
+            '</body>\n'
+            '</html>\n'
+        ) % (html_lang, locale, extra + '../')
+        out = os.path.join(ROOT, tree, 'Wiki', 'index.html')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(landing_html)
+        print('wrote', os.path.relpath(out, ROOT), '(landing redirect)')
 
 
 if __name__ == '__main__':

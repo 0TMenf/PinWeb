@@ -3,32 +3,24 @@
  * ---------------------------------------------------------------------------
  * A tiny, dependency-free internationalisation layer for the Pinkoc site.
  *
- * How it works
- *   - Translations live in `assets/i18n-data.js` (one entry per locale).
- *   - Markup opts into translation with `data-i18n` attributes:
- *       data-i18n="key"            -> textContent
- *       data-i18n-html="key"       -> innerHTML (for strings that contain markup)
- *       data-i18n-attr="a:key,b:key" -> attributes (placeholder, aria-label, title...)
- *       data-i18n-json="key"       -> parsed JSON (for arrays such as the flip words)
- *   - `{placeholder}` tokens inside a translation are filled from
- *     `data-i18n-vars='{"name":"value"}'`.
- *   - A translation that is missing in the active locale falls back to the
- *     base locale (zh-CN) and finally to the markup's original text, so the
- *     page never renders an empty string.
+ * Each language lives in its own directory tree:
+ *   /            -> zh-CN (source of truth)
+ *   /zh_tw/...   -> zh-TW
+ *   /en_us/...   -> English
  *
- * Language selection order
- *   1. `?lang=` in the URL
- *   2. `localStorage['qa_lang']`
- *   3. the `<html lang>` attribute
- *   4. the browser's preferred languages
- *   5. the base locale (zh-CN)
+ * The page declares its locale once via `<html data-qa-locale="zh-TW">`
+ * (set by the page builders). The runtime reads it, pulls the matching
+ * table from `assets/i18n-data.js` and applies it to the markup:
  *
- * Switching languages never reloads the page and never leaves the current
- * document, which is what keeps the site free of one-page-per-language copies
- * (and therefore free of duplicated, drifting links).
+ *   data-i18n="key"              -> textContent
+ *   data-i18n-html="key"         -> innerHTML (strings that contain markup)
+ *   data-i18n-attr="a:key,b:key" -> attributes (placeholder, aria-label...)
+ *   data-i18n-json="key"         -> parsed JSON (arrays such as the flip words)
  *
- * Right-to-left locales (Arabic) additionally flip `<html dir>` and the
- * `i18n:changed` event lets page scripts react.
+ * A missing key falls back to the base locale (zh-CN) and finally to the
+ * markup's original text, so a page never renders an empty string.
+ * Switching languages is a plain link to the sibling directory - no runtime
+ * state, no persistence, no URL rewriting.
  */
 (function (global, factory) {
     if (typeof module === 'object' && module.exports) {
@@ -40,24 +32,16 @@
     'use strict';
 
     var BASE_LOCALE = 'zh-CN';
-    var STORAGE_KEY = 'qa_lang';
-    var URL_KEY = 'lang';
 
-    /* Every locale the site ships with, in the order they are presented in the
-     * language picker. `native` is shown to the visitor, `label` is the
-     * English name used for `aria-label` / screen readers. */
+    /* Every locale the site ships with, in menu order. */
     var LANGS = [
-        { code: 'zh-CN', native: '简体中文', label: '简体中文', dir: 'ltr' },
-        { code: 'en', native: 'English', label: 'English', dir: 'ltr' },
-        { code: 'ar', native: 'العربية', label: 'Arabic', dir: 'rtl' },
-        { code: 'fr', native: 'Français', label: 'Français', dir: 'ltr' },
-        { code: 'ru', native: 'Русский', label: 'Русский', dir: 'ltr' },
-        { code: 'es', native: 'Español', label: 'Español', dir: 'ltr' }
+        { code: 'zh-CN', native: '简体中文', label: 'Simplified Chinese', dir: 'ltr', dirPrefix: '' },
+        { code: 'zh-TW', native: '繁體中文', label: 'Traditional Chinese', dir: 'ltr', dirPrefix: 'zh_tw/' },
+        { code: 'en', native: 'English', label: 'English', dir: 'ltr', dirPrefix: 'en_us/' }
     ];
 
     var data = global.QA_I18N_DATA || {};
     var current = BASE_LOCALE;
-    var originalText = new WeakMap();
     var listeners = [];
 
     function isObject(v) {
@@ -65,60 +49,27 @@
     }
 
     function localeOf(code) {
+        if (!code) { return null; }
+        var needle = String(code).toLowerCase().replace('_', '-');
         for (var i = 0; i < LANGS.length; i++) {
-            if (LANGS[i].code.toLowerCase() === String(code).toLowerCase()) {
-                return LANGS[i];
-            }
+            if (LANGS[i].code.toLowerCase() === needle) { return LANGS[i]; }
         }
         return null;
     }
 
-    function readStorage() {
-        try {
-            return window.localStorage.getItem(STORAGE_KEY);
-        } catch (e) {
-            return null;
-        }
-    }
-
-    function writeStorage(code) {
-        try {
-            window.localStorage.setItem(STORAGE_KEY, code);
-        } catch (e) { /* private mode / disabled storage - not fatal */ }
-    }
-
-    function fromUrl() {
-        try {
-            var params = new URLSearchParams(window.location.search);
-            return params.get(URL_KEY);
-        } catch (e) {
-            var m = /[?&]lang=([^&#]*)/.exec(window.location.search);
-            return m ? decodeURIComponent(m[1]) : null;
-        }
-    }
-
-    function fromBrowser() {
-        var list = navigator.languages || [navigator.language];
-        for (var i = 0; i < list.length; i++) {
-            var tag = String(list[i] || '').toLowerCase();
-            if (!tag) { continue; }
-            var exact = localeOf(tag);
-            if (exact) { return exact.code; }
-            var base = tag.split('-')[0];
-            for (var j = 0; j < LANGS.length; j++) {
-                if (LANGS[j].code.toLowerCase().split('-')[0] === base) {
-                    return LANGS[j].code;
-                }
-            }
-        }
-        return null;
-    }
-
+    /**
+     * The page's locale: the `data-qa-locale` attribute wins, then `<html
+     * lang>`, then the base locale. There is deliberately no URL parameter,
+     * storage or browser sniffing - the directory *is* the language.
+     */
     function detect() {
-        var candidates = [fromUrl(), readStorage(), document.documentElement.getAttribute('lang'), fromBrowser()];
-        for (var i = 0; i < candidates.length; i++) {
-            var found = localeOf(candidates[i]);
-            if (found) { return found.code; }
+        var doc = typeof document !== 'undefined' ? document.documentElement : null;
+        if (doc) {
+            var attr = doc.getAttribute('data-qa-locale');
+            var meta = localeOf(attr);
+            if (meta) { return meta.code; }
+            meta = localeOf(doc.getAttribute('lang'));
+            if (meta) { return meta.code; }
         }
         return BASE_LOCALE;
     }
@@ -175,20 +126,13 @@
         }
     }
 
-    function rememberOriginal(el) {
-        if (!originalText.has(el)) {
-            originalText.set(el, el.textContent);
-        }
-    }
-
     function applyNode(el) {
         var vars = parseVars(el);
         var key, value;
 
         key = el.getAttribute('data-i18n');
         if (key !== null) {
-            rememberOriginal(el);
-            value = t(key, vars, originalText.get(el));
+            value = t(key, vars, el.textContent);
             el.textContent = value;
         }
 
@@ -237,54 +181,8 @@
                 document.documentElement.setAttribute('lang', meta.code);
                 document.documentElement.setAttribute('dir', meta.dir);
             }
-            var titleKey = document.documentElement.getAttribute('data-i18n-title');
-            if (titleKey) {
-                document.title = t(titleKey, null, document.title);
-            }
         }
         return scope;
-    }
-
-    /** Render the shared language picker into every `[data-qa-lang-list]`. */
-    function renderLangLists(root) {
-        var scope = root || document;
-        var lists = scope.querySelectorAll('[data-qa-lang-list]');
-        for (var i = 0; i < lists.length; i++) {
-            var list = lists[i];
-            list.innerHTML = '';
-            for (var j = 0; j < LANGS.length; j++) {
-                var lang = LANGS[j];
-                var a = document.createElement('a');
-                a.className = 'modal-btn qa-lang-btn';
-                a.href = '?lang=' + encodeURIComponent(lang.code);
-                a.setAttribute('data-qa-lang', lang.code);
-                a.setAttribute('lang', lang.code);
-                a.setAttribute('aria-label', lang.label);
-                a.title = lang.label;
-                if (lang.code === current) {
-                    a.classList.add('is-active');
-                    a.setAttribute('aria-current', 'true');
-                }
-                var icon = document.createElement('i');
-                icon.className = 'qa-icon qa-icon--globe';
-                icon.setAttribute('aria-hidden', 'true');
-                var text = document.createElement('span');
-                text.textContent = lang.native;
-                a.appendChild(icon);
-                a.appendChild(text);
-                list.appendChild(a);
-            }
-        }
-    }
-
-    function updateLangLabels(root) {
-        var scope = root || document;
-        var meta = localeOf(current);
-        if (!meta) { return; }
-        var labels = scope.querySelectorAll('[data-qa-lang-label]');
-        for (var i = 0; i < labels.length; i++) {
-            labels[i].textContent = meta.native;
-        }
     }
 
     function emit() {
@@ -301,19 +199,15 @@
         }
     }
 
-    /** Switch the active locale and re-render the page in place. */
-    function setLang(code, opts) {
+    /** Re-apply the page under a different locale (mainly for tests). */
+    function setLang(code) {
         var meta = localeOf(code);
         if (!meta) { return false; }
         current = meta.code;
-        if (!opts || opts.persist !== false) {
-            writeStorage(current);
-        }
         document.documentElement.setAttribute('lang', current);
         document.documentElement.setAttribute('dir', meta.dir);
+        document.documentElement.setAttribute('data-qa-locale', current);
         apply(document);
-        renderLangLists(document);
-        updateLangLabels(document);
         emit();
         return true;
     }
@@ -324,41 +218,18 @@
         }
     }
 
-    /** Keep the `?lang=` query parameter in sync with the active locale. */
-    function syncUrl() {
-        try {
-            var url = new URL(window.location.href);
-            url.searchParams.set(URL_KEY, current);
-            window.history.replaceState({}, '', url.toString());
-        } catch (e) { /* ignore */ }
-    }
-
     function init() {
         current = detect();
+        var meta = localeOf(current) || localeOf(BASE_LOCALE);
         document.documentElement.setAttribute('lang', current);
-        var meta = localeOf(current);
         document.documentElement.setAttribute('dir', meta ? meta.dir : 'ltr');
         apply(document);
-        renderLangLists(document);
-        updateLangLabels(document);
-
-        // Intercept clicks on the generated language buttons.
-        document.addEventListener('click', function (e) {
-            var trigger = e.target.closest ? e.target.closest('[data-qa-lang]') : null;
-            if (!trigger) { return; }
-            e.preventDefault();
-            if (setLang(trigger.getAttribute('data-qa-lang'))) {
-                syncUrl();
-            }
-        });
-
         emit();
     }
 
     return {
         LANGS: LANGS,
         BASE_LOCALE: BASE_LOCALE,
-        STORAGE_KEY: STORAGE_KEY,
         data: data,
         get locale() { return current; },
         t: t,
@@ -370,8 +241,6 @@
         getLang: function () { return current; },
         localeOf: localeOf,
         onChange: onChange,
-        renderLangLists: renderLangLists,
-        syncUrl: syncUrl,
         init: init
     };
 }));

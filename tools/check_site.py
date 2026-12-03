@@ -16,23 +16,35 @@ from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Pages that participate in the multilingual surface. The remaining HTML files
-# (zh_CN tools/archive) are the Chinese-language archive on purpose.
-I18N_PAGES = [
+# Pages that participate in the multilingual surface. Every entry is emitted
+# into all three trees (root = zh-CN, zh_tw/ = zh-TW, en_us/ = English).
+# The remaining HTML files (zh_CN tools/archive) are the Chinese-language
+# archive on purpose, and zh_CN/nlwm is a plain redirect stub.
+MULTILINGUAL_PAGES = [
     'index.html',
     'resources.html',
     'project.html',
     'ocode.html',
     'about.html',
     'server.html',
+    'nlwm/index.html',
     'Wiki/Pinkoc/index.html',
     'Wiki/Pinkoc/Getting_To_Start/index.html',
     'Wiki/Pinkoc/Code_of_Conduct/index.html',
     'Wiki/Pinkoc/Gameplay/index.html',
     'PinFiles/jftw/index.html',
     'PinFiles/jftw/V4.0.0/index.html',
-    'zh_CN/nlwm/index.html',
 ]
+
+MIRROR_TREES = [
+    ('', 'zh-CN'),
+    ('zh_tw/', 'zh-TW'),
+    ('en_us/', 'en'),
+]
+
+I18N_PAGES = [tree + page for tree, _loc in MIRROR_TREES for page in MULTILINGUAL_PAGES]
+
+LOCALE_FOR_PAGE = {tree + page: loc for tree, loc in MIRROR_TREES for page in MULTILINGUAL_PAGES}
 
 LINK_RE = re.compile(r'(?:href|src)\s*=\s*["\']([^"\']+)["\']', re.I)
 
@@ -102,6 +114,11 @@ class CopyScanner(HTMLParser):
                 return True
             if any(a in self.ALLOW_TEXT_ATTRS for a in attrs):
                 return True
+            # Language names in the static switcher are natively-written on
+            # purpose (简体中文 / 繁體中文 / English).
+            cls = attrs.get('class') or ''
+            if 'lang-menu' in cls:
+                return True
         return False
 
     # -- parser hooks ------------------------------------------------------
@@ -168,8 +185,19 @@ def check_i18n():
             report['hardcoded'].append((page, 0, 'PAGE MISSING'))
             continue
         text = open(full, encoding='utf-8').read()
-        for m in re.finditer(r'data-i18n(?:-html|-json|-attr)?="([^"]+)"', text):
-            for key in re.split(r'[;,]', m.group(1)):
+        # the tree and the declared locale must agree
+        want = LOCALE_FOR_PAGE[page]
+        m = re.search(r'<html[^>]*data-qa-locale="([^"]+)"', text)
+        if not m:
+            report['hardcoded'].append((page, 0, 'MISSING data-qa-locale'))
+        elif m.group(1) != want:
+            report['hardcoded'].append((page, 0, 'LOCALE MISMATCH: %s != %s' % (m.group(1), want)))
+        # hreflang alternates must cover all three trees
+        for hreflang, marker in (('zh-TW', '/zh_tw/'), ('en', '/en_us/')):
+            if not re.search(r'rel="alternate" hreflang="%s" href="[^"]*%s' % (hreflang, marker), text):
+                report['hardcoded'].append((page, 0, 'MISSING hreflang %s' % hreflang))
+        for m2 in re.finditer(r'data-i18n(?:-html|-json|-attr)?="([^"]+)"', text):
+            for key in re.split(r'[;,]', m2.group(1)):
                 key = key.split(':')[-1].strip()
                 if not key:
                     continue
