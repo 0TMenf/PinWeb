@@ -58,7 +58,7 @@ JFTW_BODY = """    <div class="container" id="app">
 
 %(join)s
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span>
         </div>
 
     </div>
@@ -111,7 +111,7 @@ V4_BODY = """    <div class="container" id="app">
         </div>
 
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span>
         </div>
 
     </div>

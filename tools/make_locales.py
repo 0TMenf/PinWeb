@@ -117,7 +117,7 @@ ZH_TW_MANUAL = {
     'join.desc': '加入我們喵',
     'join.qq': 'QQ群組',
     'join.button': '加入我們',
-    'footer.copyright': '© Pinkoc | 2022-2026',
+    'footer.copyright': '© Pinkoc | 2022 - 2027',
     'footer.back': '回到首頁',
     'resources.title': 'Pinkoc · 資源',
     'resources.folder.name': '機房偷玩',

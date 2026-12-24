@@ -124,7 +124,7 @@ INDEX_BODY = """    <div class="container" id="app">
         </div>
 
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span>
         </div>
 
     </div>
@@ -235,7 +235,7 @@ RESOURCES_BODY = """    <div class="container" id="app">
 
 %(join)s
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span>
         </div>
 
     </div>
@@ -288,7 +288,7 @@ PROJECT_BODY = """    <div class="container" id="app">
         </div>
 
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span> · <a href="index.html" data-i18n="footer.back">回到首页</a>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span> · <a href="index.html" data-i18n="footer.back">回到首页</a>
         </div>
 
     </div>
@@ -349,7 +349,7 @@ OCODE_BODY = """    <div class="container" id="app">
         </div>
 
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span>
         </div>
 
     </div>
@@ -378,7 +378,7 @@ ABOUT_BODY = """    <div class="container" id="app">
         </div>
 
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span> · <a href="index.html" data-i18n="footer.back">回到首页</a>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span> · <a href="index.html" data-i18n="footer.back">回到首页</a>
         </div>
 
     </div>
@@ -441,7 +441,7 @@ SERVER_BODY = """    <div class="container" id="app">
         </div>
 
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span> · <a href="index.html" data-i18n="footer.back">回到首页</a>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span> · <a href="index.html" data-i18n="footer.back">回到首页</a>
         </div>
 
     </div>
@@ -478,7 +478,7 @@ NLWM_BODY = """    <div class="container" id="app">
         </div>
 
         <div class="footer-declaration">
-            <span data-i18n="footer.copyright">© Pinkoc | 2022-2026</span>
+            <span data-i18n="footer.copyright">© Pinkoc | 2022 - 2027</span>
         </div>
 
     </div>

@@ -19,7 +19,7 @@ window.QA_I18N_DATA = {
     "join.button": "加入我们",
     "join.qq": "QQ群",
     "join.discord": "Discord",
-    "footer.copyright": "© Pinkoc | 2022-2026",
+    "footer.copyright": "© Pinkoc | 2022 - 2027",
     "footer.back": "回到首页",
     "index.hero.prefix": "做最土豆的",
     "index.hero.words": [
@@ -197,7 +197,7 @@ window.QA_I18N_DATA = {
     "join.button": "加入我們",
     "join.qq": "QQ群組",
     "join.discord": "Discord",
-    "footer.copyright": "© Pinkoc | 2022-2026",
+    "footer.copyright": "© Pinkoc | 2022 - 2027",
     "footer.back": "回到首頁",
     "index.hero.prefix": "做最馬鈴薯的",
     "index.hero.words": [
@@ -375,7 +375,7 @@ window.QA_I18N_DATA = {
     "join.button": "Join us",
     "join.qq": "QQ Group",
     "join.discord": "Discord",
-    "footer.copyright": "© Pinkoc | 2022-2026",
+    "footer.copyright": "© Pinkoc | 2022 - 2027",
     "footer.back": "Back to home",
     "index.hero.prefix": "The most potato-ish",
     "index.hero.words": [

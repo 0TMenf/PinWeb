@@ -52,7 +52,7 @@ ZH = {
     'join.qq': 'QQ群',
     'join.discord': 'Discord',
     'join.button': '加入我们',
-    'footer.copyright': '© Pinkoc | 2022-2026',
+    'footer.copyright': '© Pinkoc | 2022 - 2027',
     'footer.back': '回到首页',
 }
 
