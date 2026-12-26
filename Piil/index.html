@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piil Chat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background-color: #181818;
+      color: #f0f0f0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    /* 顶部导航栏 */
+    .top-bar {
+      width: 100%;
+      max-width: 768px;
+      padding: 16px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .api-link {
+      text-decoration: none;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 16px;
+      background: #2f2f2f;
+      border: 1px solid #424242;
+      color: #cfcfcf;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .api-link:hover {
+      background: #383838;
+      border-color: #525252;
+      color: #f0f0f0;
+    }
+
+    /* 聊天消息区域 */
+    .chat-container {
+      width: 100%;
+      max-width: 768px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-container::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-container::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 2px;
+    }
+
+    .empty-hint {
+      margin: auto;
+      color: #555;
+      font-size: 14px;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* 用户消息：右侧深灰圆角胶囊 */
+    .message.user {
+      align-self: flex-end;
+      max-width: 85%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .message.user .bubble {
+      background: #383838;
+      color: #f0f0f0;
+      padding: 8px 16px;
+      border-radius: 24px;
+      font-size: 16px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    /* 助手消息：左侧无头像无气泡纯文本 */
+    .message.assistant {
+      align-self: flex-start;
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .message.assistant .bubble {
+      background: transparent;
+      border: none;
+      color: #f0f0f0;
+      padding: 0;
+      font-size: 16px;
+      line-height: 1.8;
+      word-break: break-word;
+    }
+
+    .message.assistant.loading .bubble {
+      color: #888888;
+      font-size: 14px;
+    }
+
+    .message.assistant.stopped .bubble {
+      color: #888888;
+      font-size: 14px;
+    }
+
+    /* 错误提示纯文本 */
+    .message.assistant.error .bubble {
+      color: #ff6b6b;
+      font-size: 16px;
+      line-height: 1.6;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .error-icon {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      color: #ff6b6b;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 底部输入区外层 */
+    .composer-wrapper {
+      width: 100%;
+      max-width: 768px;
+      padding: 0 16px 24px;
+      position: relative;
+    }
+
+    /* 主输入框 */
+    .composer {
+      background: #2b2b2b;
+      border: 1px solid #3d3d3d;
+      border-radius: 24px;
+      padding: 16px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s;
+    }
+
+    .composer:focus-within {
+      border-color: #4e4e4e;
+    }
+
+    .composer textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f0f0f0;
+      font-size: 16px;
+      resize: none;
+      min-height: 24px;
+      max-height: 128px;
+      line-height: 1.5;
+    }
+
+    .composer textarea::placeholder {
+      color: #7a7a7a;
+    }
+
+    /* 输入框底部工具栏 */
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .left-controls, .right-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 16px;
+      background: #2f2f2f;
+      border: 1px solid #424242;
+      color: #cfcfcf;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: #383838;
+      border-color: #525252;
+    }
+
+    .pill-btn.active {
+      background: #26384a;
+      border-color: #3b638a;
+      color: #8ec5ff;
+    }
+
+    .model-btn {
+      background: #383838;
+      border-color: #4a4a4a;
+      color: #f2f2f2;
+      padding: 0 8px;
+      font-weight: 500;
+    }
+
+    .model-btn:hover {
+      background: #424242;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: #aaa;
+      transition: transform 0.2s;
+    }
+
+    .model-btn.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .send-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2a2a2a;
+      border: 1px solid #3b3b3b;
+      color: #777;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .send-btn.ready,
+    .send-btn.stop {
+      background: #e8e8e8;
+      border-color: #e8e8e8;
+      color: #141414;
+    }
+
+    .send-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    /* 弹出菜单（向上展开） */
+    .model-popup {
+      position: absolute;
+      bottom: calc(100% - 8px);
+      right: 160px;
+      width: 320px;
+      background: #333333;
+      border: 1px solid #454545;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 100;
+      animation: popUp 0.15s ease-out;
+    }
+
+    .model-popup.show {
+      display: flex;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .popup-section-title {
+      font-size: 12px;
+      color: #8c8c8c;
+      padding: 8px 8px 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .model-item {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 14px;
+      color: #f0f0f0;
+    }
+
+    .model-item:hover {
+      background: #404040;
+    }
+
+    .model-item.selected {
+      background: #424242;
+    }
+
+    .model-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .piil-logo {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .divider {
+      height: 1px;
+      background: #444;
+      margin: 4px;
+    }
+
+    /* 推理程度下拉框 */
+    .reasoning-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 4px 4px;
+    }
+
+    .select-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .reasoning-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: #262626;
+      border: 1px solid #484848;
+      border-radius: 8px;
+      color: #f0f0f0;
+      font-size: 14px;
+      padding: 8px 32px 8px 8px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .reasoning-select:hover,
+    .reasoning-select:focus {
+      background: #2e2e2e;
+      border-color: #6b8cff;
+    }
+
+    .reasoning-select option {
+      background: #262626;
+      color: #f0f0f0;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 8px;
+      pointer-events: none;
+      width: 16px;
+      height: 16px;
+      color: #9a9a9a;
+    }
+
+    /* 推理小标签 */
+    .reasoning-badge {
+      font-size: 12px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #2a3b52;
+      color: #8ec5ff;
+      margin-left: 4px;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航栏：返回主站 + API 服务入口 -->
+  <div class="top-bar">
+    <a class="api-link" href="https://www.pinkoc.top" target="_blank" rel="noopener noreferrer">
+      <span>返回主站</span>
+    </a>
+    <a class="api-link" href="api-service.html">
+      <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
+      <span>API 服务</span>
+    </a>
+  </div>
+
+  <!-- 聊天记录区 -->
+  <div class="chat-container" id="chatContainer">
+    <div class="empty-hint" id="emptyHint">开始与 Piil 模型对话</div>
+  </div>
+
+  <!-- 底部输入框与模型选择弹窗 -->
+  <div class="composer-wrapper">
+    <!-- 模型与推理程度选择菜单 -->
+    <div class="model-popup" id="modelPopup">
+      <div class="popup-section-title">选择模型</div>
+      <div class="model-item selected" data-model="Piil 1.0 Flash">
+        <div class="model-item-left">
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
+          <span>Piil 1.0 Flash</span>
+        </div>
+      </div>
+
+      <div class="model-item" data-model="Piil 1.0">
+        <div class="model-item-left">
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
+          <span>Piil 1.0</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- 推理程度下拉框 -->
+      <div class="reasoning-wrapper">
+        <label class="popup-section-title" for="reasoningSelect">推理程度</label>
+        <div class="select-box">
+          <select id="reasoningSelect" class="reasoning-select">
+            <option value="Off">Off</option>
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+            <option value="Max">Max</option>
+            <option value="Ultra">Ultra</option>
+          </select>
+          <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 输入框本体 -->
+    <div class="composer">
+      <textarea id="messageInput" rows="1" placeholder="请输入消息"></textarea>
+
+      <div class="composer-footer">
+        <!-- 左侧按钮（无加号） -->
+        <div class="left-controls">
+          <button class="pill-btn" id="searchBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>联网搜索</span>
+          </button>
+        </div>
+
+        <!-- 右侧模型与发送/停止按钮 -->
+        <div class="right-controls">
+          <button class="pill-btn model-btn" id="modelBtn" type="button">
+            <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
+            <span id="selectedModelText">Piil 1.0 Flash</span>
+            <span class="reasoning-badge" id="selectedReasoningBadge">Medium</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <button class="send-btn" id="sendBtn" type="button" title="发送">
+            <svg id="sendIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modelBtn = document.getElementById('modelBtn');
+    const modelPopup = document.getElementById('modelPopup');
+    const selectedModelText = document.getElementById('selectedModelText');
+    const selectedReasoningBadge = document.getElementById('selectedReasoningBadge');
+    const reasoningSelect = document.getElementById('reasoningSelect');
+    const searchBtn = document.getElementById('searchBtn');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const sendIcon = document.getElementById('sendIcon');
+    const chatContainer = document.getElementById('chatContainer');
+    const emptyHint = document.getElementById('emptyHint');
+
+    let currentModel = 'Piil 1.0 Flash';
+    let currentReasoning = 'Medium';
+
+    let isGenerating = false;
+    let waitTimeoutId = null;
+    let waitIntervalId = null;
+    let activeAssistantMsg = null;
+
+    const SEND_ICON_SVG = `
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    `;
+
+    const STOP_ICON_SVG = `
+      <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect>
+    `;
+
+    modelBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = modelPopup.classList.toggle('show');
+      modelBtn.classList.toggle('open', isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!modelPopup.contains(e.target) && !modelBtn.contains(e.target)) {
+        modelPopup.classList.remove('show');
+        modelBtn.classList.remove('open');
+      }
+    });
+
+    reasoningSelect.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    document.querySelectorAll('.model-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.model-item').forEach(el => el.classList.remove('selected'));
+        item.classList.add('selected');
+        currentModel = item.dataset.model;
+        selectedModelText.textContent = currentModel;
+      });
+    });
+
+    reasoningSelect.addEventListener('change', (e) => {
+      currentReasoning = e.target.value;
+      selectedReasoningBadge.textContent = currentReasoning;
+    });
+
+    searchBtn.addEventListener('click', () => {
+      searchBtn.classList.toggle('active');
+    });
+
+    function updateInputState() {
+      messageInput.style.height = 'auto';
+      messageInput.style.height = Math.min(messageInput.scrollHeight, 128) + 'px';
+
+      if (isGenerating) {
+        sendBtn.classList.add('stop');
+        sendBtn.classList.remove('ready');
+        return;
+      }
+
+      if (messageInput.value.trim().length > 0) {
+        sendBtn.classList.add('ready');
+      } else {
+        sendBtn.classList.remove('ready');
+      }
+    }
+
+    function setGeneratingState(state) {
+      isGenerating = state;
+      if (state) {
+        sendBtn.classList.add('stop');
+        sendBtn.classList.remove('ready');
+        sendBtn.title = '停止思考';
+        sendIcon.innerHTML = STOP_ICON_SVG;
+      } else {
+        sendBtn.classList.remove('stop');
+        sendBtn.title = '发送';
+        sendIcon.innerHTML = SEND_ICON_SVG;
+        updateInputState();
+      }
+    }
+
+    messageInput.addEventListener('input', updateInputState);
+
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!isGenerating) {
+          sendMessage();
+        }
+      }
+    });
+
+    sendBtn.addEventListener('click', () => {
+      if (isGenerating) {
+        stopGeneration();
+      } else {
+        sendMessage();
+      }
+    });
+
+    const errorMessages = [
+      '服务器繁忙，请稍后再试',
+      '连接服务器失败',
+      '请求超时'
+    ];
+
+    function scrollToBottom() {
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function stopGeneration() {
+      if (!isGenerating) return;
+
+      clearTimeout(waitTimeoutId);
+      clearInterval(waitIntervalId);
+      waitTimeoutId = null;
+      waitIntervalId = null;
+
+      if (activeAssistantMsg) {
+        activeAssistantMsg.classList.remove('loading');
+        activeAssistantMsg.classList.add('stopped');
+        activeAssistantMsg.innerHTML = `<div class="bubble">已停止思考</div>`;
+        activeAssistantMsg = null;
+      }
+
+      setGeneratingState(false);
+      scrollToBottom();
+    }
+
+    function sendMessage() {
+      if (isGenerating) return;
+
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      if (emptyHint) emptyHint.style.display = 'none';
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+      chatContainer.appendChild(userMsg);
+
+      messageInput.value = '';
+      setGeneratingState(true);
+
+      const assistantMsg = document.createElement('div');
+      assistantMsg.className = 'message assistant loading';
+      assistantMsg.innerHTML = `<div class="bubble">正在思考... <span class="wait-timer">0s</span></div>`;
+      chatContainer.appendChild(assistantMsg);
+      activeAssistantMsg = assistantMsg;
+      scrollToBottom();
+
+      const timerEl = assistantMsg.querySelector('.wait-timer');
+      let elapsed = 0;
+      waitIntervalId = setInterval(() => {
+        elapsed += 1;
+        if (timerEl) timerEl.textContent = `${elapsed}s`;
+      }, 1000);
+
+      const delay = 7000 + Math.floor(Math.random() * 23001);
+      waitTimeoutId = setTimeout(() => {
+        clearInterval(waitIntervalId);
+        waitIntervalId = null;
+        waitTimeoutId = null;
+
+        const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+        assistantMsg.classList.remove('loading');
+        assistantMsg.classList.add('error');
+        assistantMsg.innerHTML = `
+          <div class="bubble">
+            <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>${randomError}</span>
+          </div>
+        `;
+        activeAssistantMsg = null;
+        setGeneratingState(false);
+        scrollToBottom();
+      }, delay);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>

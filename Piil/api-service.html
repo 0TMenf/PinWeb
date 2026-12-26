@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piil API 服务</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background-color: #181818;
+      color: #f0f0f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* 左上角返回按钮 */
+    .top-back-link {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      text-decoration: none;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 16px;
+      background: #2f2f2f;
+      border: 1px solid #424242;
+      color: #cfcfcf;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .top-back-link:hover {
+      background: #383838;
+      border-color: #525252;
+      color: #f0f0f0;
+    }
+
+    /* 居中主体 */
+    .center-state {
+      max-width: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      padding: 32px 16px;
+    }
+
+    /* 地球图标容器 */
+    .globe-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: #242424;
+      border: 1px solid #3a3a3a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9a9a9a;
+      margin-bottom: 8px;
+    }
+
+    .globe-icon svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    /* 状态颜色区分 */
+    .center-state.restricted .globe-icon {
+      color: #ff6b6b;
+      border-color: #4a2c2c;
+      background: #241c1c;
+    }
+
+    .center-state.denied .globe-icon {
+      color: #f5b971;
+      border-color: #4a3f2c;
+      background: #241f18;
+    }
+
+    .main-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #f0f0f0;
+      line-height: 1.4;
+      letter-spacing: 0.2px;
+    }
+
+    .sub-title {
+      font-size: 14px;
+      color: #9a9a9a;
+      line-height: 1.6;
+    }
+
+    .center-state.restricted .main-title {
+      color: #ff6b6b;
+    }
+
+    .center-state.denied .main-title {
+      color: #f5b971;
+    }
+
+    /* 居中的返回 Piil Chat 按钮 */
+    .back-btn {
+      margin-top: 8px;
+      text-decoration: none;
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 16px;
+      background: #2f2f2f;
+      border: 1px solid #484848;
+      color: #f0f0f0;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: #3a3a3a;
+      border-color: #5c5c5c;
+    }
+
+    /* 加载动画 */
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid #3a3a3a;
+      border-top-color: #8ec5ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="top-back-link" href="index.html">返回 Piil Chat</a>
+
+  <div class="center-state" id="centerState">
+    <div class="globe-icon" id="iconBox">
+      <div class="spinner"></div>
+    </div>
+    <div class="main-title" id="mainTitle">正在检测所在地区</div>
+    <div class="sub-title" id="subTitle">请稍候，正在确认 API 服务可用性...</div>
+  </div>
+
+  <script>
+    const centerState = document.getElementById('centerState');
+    const iconBox = document.getElementById('iconBox');
+    const mainTitle = document.getElementById('mainTitle');
+    const subTitle = document.getElementById('subTitle');
+
+    // 简洁地球 SVG 图标
+    const GLOBE_SVG = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+    `;
+
+    // 居中返回按钮 HTML
+    const BACK_BTN_HTML = `<a class="back-btn" href="index.html">返回 Piil Chat</a>`;
+
+    // 受限地区：中国大陆 / 香港 / 澳门
+    const RESTRICTED_CODES = ['CN', 'HK', 'MO'];
+
+    function renderRestricted() {
+      centerState.className = 'center-state restricted';
+      iconBox.innerHTML = GLOBE_SVG;
+      mainTitle.textContent = '当前地区无法访问 API 服务';
+      subTitle.textContent = '你当前所在区域暂不能使用 Piil API 服务';
+      appendBackButton();
+    }
+
+    function renderDenied() {
+      centerState.className = 'center-state denied';
+      iconBox.innerHTML = GLOBE_SVG;
+      mainTitle.textContent = 'Piil API 服务暂不对你开放';
+      subTitle.textContent = 'Piil API 服务暂不对你开放，很抱歉。';
+      appendBackButton();
+    }
+
+    function appendBackButton() {
+      if (!document.querySelector('.back-btn')) {
+        centerState.insertAdjacentHTML('beforeend', BACK_BTN_HTML);
+      }
+    }
+
+    // 接口失败时的本地时区/语言兜底
+    function fallbackRegionCheck() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const lang = (navigator.language || '').toLowerCase();
+
+        if (
+          tz === 'Asia/Shanghai' ||
+          tz === 'Asia/Hong_Kong' ||
+          tz === 'Asia/Macau' ||
+          lang.includes('zh-cn') ||
+          lang.includes('zh-hk') ||
+          lang.includes('zh-mo')
+        ) {
+          renderRestricted();
+          return;
+        }
+      } catch (e) {}
+      renderDenied();
+    }
+
+    async function detectRegion() {
+      const endpoints = [
+        'https://get.geojs.io/v1/ip/geo.json',
+        'https://ipapi.co/json/'
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4000);
+          const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+
+          const data = await res.json();
+          const code = (data.country_code || data.country || '').toUpperCase();
+          if (code) {
+            if (RESTRICTED_CODES.includes(code)) {
+              renderRestricted();
+            } else {
+              renderDenied();
+            }
+            return;
+          }
+        } catch (err) {
+          // 继续尝试下一个接口
+        }
+      }
+
+      fallbackRegionCheck();
+    }
+
+    detectRegion();
+  </script>
+</body>
+</html>
