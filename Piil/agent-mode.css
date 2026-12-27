@@ -1,0 +1,1166 @@
+/* ============================================================================
+   Piil Agent 模式样式（独立文件，不修改对话模式原有样式）
+   - 复用 index.html 中定义的深色 / 浅色主题变量（var(--xxx)），自动跟随主题切换
+   - 间距只使用 1px / 2px / 4px / 8px / 16px / 24px / 32px
+   - 圆角使用 8px / 16px / 24px；不使用任何 Base64 资源或外部图片（图标沿用 logo.png）
+   ============================================================================ */
+
+/* 顶部栏允许在窄屏换行，容纳“Agent 模式”按钮 */
+.top-bar {
+  flex-wrap: wrap;
+}
+
+/* 模式切换按钮（沿用 .api-link 胶囊样式，激活时使用强调色） */
+.agent-toggle.active {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-text);
+}
+
+/* 模式显隐：进入 Agent 模式后隐藏对话模式的聊天区与输入区（原对话状态保留在 DOM 中） */
+body.agent-active .chat-container,
+body.agent-active .composer-wrapper {
+  display: none;
+}
+
+/* hidden 属性优先于组件自身的 display（如“排队”按钮、模型下拉等） */
+.agent-panel [hidden],
+.agent-overlay [hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Agent 面板骨架                                                      */
+/* ------------------------------------------------------------------ */
+
+.agent-panel {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  max-width: 768px;
+  flex: 1;
+  min-height: 0;
+  align-self: center;
+}
+
+body.agent-active .agent-panel {
+  display: flex;
+}
+
+/* 头部：模型配置 + 连接状态 + 会话切换 */
+.agent-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+}
+
+.agent-header-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.agent-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.agent-panel .pill-btn,
+.agent-sheet .pill-btn {
+  padding: 0 16px;
+}
+
+.agent-panel .pill-btn:disabled,
+.agent-sheet .pill-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 当前模型配置胶囊 */
+.agent-profile-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border-radius: 24px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-main);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.agent-profile-btn:hover {
+  background: var(--pill-hover-bg);
+  border-color: var(--pill-hover-border);
+}
+
+.agent-profile-btn:focus-visible,
+.agent-sheet .pill-btn:focus-visible,
+.agent-toggle:focus-visible,
+.agent-chip:focus-visible,
+.agent-suggestion:focus-visible {
+  outline: 2px solid var(--select-focus-border);
+  outline-offset: 2px;
+}
+
+.agent-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.agent-dot.is-ok {
+  background: var(--pill-active-text);
+}
+
+.agent-dot.is-fail {
+  background: var(--error-color);
+}
+
+.agent-dot.is-testing {
+  background: var(--text-secondary);
+}
+
+.agent-profile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-provider {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-model {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-profile-btn .chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.agent-profile-btn.open .chevron {
+  transform: rotate(180deg);
+}
+
+/* 配置切换弹出菜单 */
+.agent-profile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--popup-bg);
+  border: 1px solid var(--popup-border);
+  border-radius: 16px;
+  box-shadow: var(--popup-shadow);
+}
+
+.agent-profile-menu[hidden] {
+  display: none;
+}
+
+.agent-profile-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.agent-profile-menu::-webkit-scrollbar-thumb {
+  background: var(--popup-scroll-thumb);
+  border-radius: 2px;
+}
+
+.agent-profile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent-profile-item:hover {
+  background: var(--model-item-hover);
+}
+
+.agent-profile-item.current {
+  background: var(--model-item-selected);
+}
+
+.agent-profile-item-name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-main);
+  word-break: break-all;
+}
+
+.agent-profile-item-sub {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.agent-profile-menu-divider {
+  height: 1px;
+  margin: 4px;
+  background: var(--divider-color);
+  flex-shrink: 0;
+}
+
+.agent-profile-manage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pill-active-text);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent-profile-manage:hover {
+  background: var(--model-item-hover);
+}
+
+/* 连接状态胶囊 */
+.agent-conn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 16px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.agent-conn.is-ok {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-text);
+}
+
+.agent-conn.is-fail {
+  border-color: var(--error-color);
+  color: var(--error-color);
+}
+
+.agent-conn.is-testing {
+  color: var(--text-secondary);
+}
+
+/* 会话选择 */
+.agent-session-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.agent-session-select {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 16px;
+  font-size: 12px;
+}
+
+.agent-header .pill-btn:disabled,
+.agent-session-select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------------ */
+/* 消息区                                                              */
+/* ------------------------------------------------------------------ */
+
+.agent-messages {
+  position: relative;
+  width: 100%;
+  max-width: 768px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+
+.agent-messages::-webkit-scrollbar {
+  width: 4px;
+}
+
+.agent-messages::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 2px;
+}
+
+/* 助手文本：保留换行 */
+.agent-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 空状态 */
+.agent-empty {
+  margin: auto;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.agent-empty-logo {
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-composer);
+  border: 1px solid var(--border-composer);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.agent-empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-main);
+}
+
+.agent-empty-desc {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+.agent-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.agent-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.agent-suggestion {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.agent-suggestion:hover {
+  background: var(--pill-hover-bg);
+  border-color: var(--pill-hover-border);
+  color: var(--text-main);
+}
+
+.agent-cta {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--pill-active-bg);
+  border: 1px solid var(--pill-active-border);
+  color: var(--pill-active-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agent-cta:hover {
+  filter: brightness(1.06);
+}
+
+/* 实时状态（“正在思考…”“正在调用工具…”）：复用对话模式 loading 样式 */
+.agent-live .bubble {
+  white-space: pre-wrap;
+}
+
+/* 提示 / 错误条目 */
+.agent-notice {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  padding: 0 16px;
+  word-break: break-word;
+}
+
+.agent-error {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--error-color);
+  border-radius: 16px;
+  background: transparent;
+}
+
+.agent-error-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--error-color);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.agent-error-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 工具调用卡片（<details> 可折叠，运行中展开，完成后自动收起）          */
+/* ------------------------------------------------------------------ */
+
+.agent-tool {
+  width: 100%;
+  background: var(--surface-composer);
+  border: 1px solid var(--border-composer);
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.agent-tool-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  min-height: 40px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.agent-tool-summary::-webkit-details-marker {
+  display: none;
+}
+
+.agent-tool-icon {
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.agent-tool-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-main);
+  word-break: break-all;
+}
+
+.agent-tool-status {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.agent-tool-status.is-running {
+  color: var(--badge-text);
+}
+
+.agent-tool-status.is-error,
+.agent-tool-status.is-denied {
+  color: var(--error-color);
+}
+
+.agent-tool-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px 16px;
+  border-top: 1px solid var(--divider-color);
+}
+
+.agent-tool-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.agent-tool-label {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.agent-tool-pre {
+  margin: 0;
+  padding: 8px;
+  max-height: 192px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--bg-body);
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.agent-tool-pre.is-error {
+  color: var(--error-color);
+}
+
+.agent-tool-pre::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.agent-tool-pre::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 工具审批卡片                                                        */
+/* ------------------------------------------------------------------ */
+
+.agent-approval {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  background: var(--surface-composer);
+  border: 1px solid var(--pill-active-border);
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.agent-approval-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-main);
+  word-break: break-all;
+}
+
+.agent-approval-reason {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.agent-approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.agent-approval-status {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.agent-approval-status.is-ok {
+  color: var(--pill-active-text);
+}
+
+.agent-approval-status.is-deny {
+  color: var(--error-color);
+}
+
+/* 强调主按钮（跟随主题的强调色胶囊） */
+.agent-primary {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-text);
+  font-weight: 600;
+}
+
+.agent-primary:hover {
+  filter: brightness(1.06);
+}
+
+.agent-danger {
+  color: var(--error-color);
+}
+
+.agent-danger:hover {
+  border-color: var(--error-color);
+}
+
+/* ------------------------------------------------------------------ */
+/* 待发送队列（运行中排队，支持“立即发送 / 撤回”）                       */
+/* ------------------------------------------------------------------ */
+
+.agent-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 768px;
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.agent-queue[hidden] {
+  display: none;
+}
+
+.agent-queue-title {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.agent-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 128px;
+  overflow-y: auto;
+}
+
+.agent-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 16px;
+  background: var(--surface-composer);
+  border: 1px solid var(--border-composer);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.agent-queue-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-mini-btn {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 16px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.agent-mini-btn:hover {
+  background: var(--pill-hover-bg);
+  border-color: var(--pill-hover-border);
+  color: var(--text-main);
+}
+
+/* 输入区 */
+.agent-composer {
+  width: 100%;
+  max-width: 768px;
+  padding: 0 16px 24px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.agent-step-hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.agent-composer .send-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------------ */
+/* 配置 / 导出 浮层（桌面居中弹窗；移动端自底部弹出）                    */
+/* ------------------------------------------------------------------ */
+
+.agent-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.56);
+}
+
+.agent-overlay[hidden] {
+  display: none;
+}
+
+.agent-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  background: var(--surface-composer);
+  border: 1px solid var(--border-composer);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--popup-shadow);
+}
+
+.agent-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--divider-color);
+}
+
+.agent-sheet-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-main);
+}
+
+.agent-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+
+.agent-sheet-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.agent-sheet-body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 2px;
+}
+
+.agent-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--divider-color);
+}
+
+.agent-sheet-foot-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 配置列表胶囊 */
+.agent-profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.agent-chip:hover {
+  background: var(--pill-hover-bg);
+  border-color: var(--pill-hover-border);
+  color: var(--text-main);
+}
+
+.agent-chip.selected {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-text);
+}
+
+.agent-chip.agent-chip-new {
+  border-style: dashed;
+}
+
+/* 表单 */
+.agent-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.agent-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.agent-field-label {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.agent-field-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.agent-field-hint.is-error {
+  color: var(--error-color);
+}
+
+.agent-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 16px;
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  min-width: 0;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.agent-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.agent-input:hover,
+.agent-input:focus {
+  background: var(--select-hover-bg);
+  border-color: var(--select-focus-border);
+}
+
+.agent-input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+select.agent-input {
+  cursor: pointer;
+}
+
+.agent-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.agent-input-row .agent-input {
+  flex: 1;
+}
+
+.agent-input-row .pill-btn {
+  flex-shrink: 0;
+}
+
+.agent-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+}
+
+.agent-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--select-focus-border);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.agent-test-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agent-test-result {
+  flex: 1;
+  min-width: 160px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.agent-test-result.is-ok {
+  color: var(--pill-active-text);
+}
+
+.agent-test-result.is-error {
+  color: var(--error-color);
+}
+
+/* 折叠区块：工具设置 */
+.agent-sheet-section {
+  padding: 8px 16px;
+  background: var(--bg-body);
+  border: 1px solid var(--divider-color);
+  border-radius: 16px;
+}
+
+.agent-sheet-section > summary {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.agent-sheet-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0 8px;
+}
+
+.agent-approvals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agent-approval-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* 导出浮层 */
+.agent-export-text {
+  width: 100%;
+  min-height: 240px;
+  max-height: 360px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  color: var(--text-main);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+/* 轻提示 */
+.agent-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 700;
+  max-width: 85vw;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--popup-bg);
+  border: 1px solid var(--popup-border);
+  color: var(--text-main);
+  font-size: 12px;
+  line-height: 1.6;
+  box-shadow: var(--popup-shadow);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.agent-toast.show {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* 响应式：移动端（底部弹层、紧凑间距）                                 */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+  .agent-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .agent-sheet {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 24px 24px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .agent-sheet-head {
+    padding: 16px;
+  }
+
+  .agent-sheet-body {
+    padding: 16px;
+  }
+
+  .agent-sheet-foot {
+    padding: 16px;
+  }
+
+  .agent-header {
+    padding: 0 16px 8px;
+  }
+
+  .agent-header-actions {
+    gap: 4px;
+  }
+
+  .agent-queue {
+    padding: 0 16px 8px;
+  }
+
+  .agent-composer {
+    padding: 0 16px 16px;
+  }
+
+  .agent-step-hint {
+    display: none;
+  }
+}

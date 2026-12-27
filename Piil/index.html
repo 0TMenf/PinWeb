@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Piil Chat</title>
+  <title>Piil</title>
+  <link rel="canonical" href="https://www.pinkoc.top/Piil/index.html" />
   <style>
     :root {
       color-scheme: dark;
@@ -127,6 +128,7 @@
       transition: background-color 0.2s, color 0.2s;
     }
 
+    /* 顶部导航栏 */
     .top-bar {
       width: 100%;
       max-width: 768px;
@@ -166,7 +168,9 @@
       color: var(--text-main);
     }
 
-    .api-link:active { transform: scale(0.98); }
+    .api-link:active {
+      transform: scale(0.98);
+    }
 
     .theme-icon {
       width: 16px;
@@ -175,6 +179,7 @@
       flex-shrink: 0;
     }
 
+    /* 聊天消息区域 */
     .chat-container {
       width: 100%;
       max-width: 768px;
@@ -187,7 +192,9 @@
       scroll-behavior: smooth;
     }
 
-    .chat-container::-webkit-scrollbar { width: 4px; }
+    .chat-container::-webkit-scrollbar {
+      width: 4px;
+    }
     .chat-container::-webkit-scrollbar-thumb {
       background: var(--scrollbar-thumb);
       border-radius: 2px;
@@ -201,6 +208,7 @@
       user-select: none;
     }
 
+    /* 用户消息：右侧圆角胶囊 */
     .message.user {
       align-self: flex-end;
       max-width: 85%;
@@ -217,6 +225,7 @@
       word-break: break-word;
     }
 
+    /* 助手消息：左侧纯文本 */
     .message.assistant {
       align-self: flex-start;
       width: 100%;
@@ -243,6 +252,7 @@
       font-size: 14px;
     }
 
+    /* 错误提示纯文本 */
     .message.assistant.error .bubble {
       color: var(--error-color);
       font-size: 16px;
@@ -264,6 +274,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* 底部输入区外层 */
     .composer-wrapper {
       width: 100%;
       max-width: 768px;
@@ -271,6 +282,7 @@
       position: relative;
     }
 
+    /* 主输入框 */
     .composer {
       background: var(--surface-composer);
       border: 1px solid var(--border-composer);
@@ -283,7 +295,9 @@
       transition: border-color 0.2s, background-color 0.2s;
     }
 
-    .composer:focus-within { border-color: var(--border-composer-focus); }
+    .composer:focus-within {
+      border-color: var(--border-composer-focus);
+    }
 
     .composer textarea {
       width: 100%;
@@ -298,8 +312,11 @@
       line-height: 1.5;
     }
 
-    .composer textarea::placeholder { color: var(--text-placeholder); }
+    .composer textarea::placeholder {
+      color: var(--text-placeholder);
+    }
 
+    /* 输入框底部工具栏 */
     .composer-footer {
       display: flex;
       align-items: center;
@@ -349,7 +366,9 @@
       font-weight: 500;
     }
 
-    .model-btn:hover { background: var(--model-btn-hover-bg); }
+    .model-btn:hover {
+      background: var(--model-btn-hover-bg);
+    }
 
     .chevron {
       width: 16px;
@@ -358,7 +377,9 @@
       transition: transform 0.2s;
     }
 
-    .model-btn.open .chevron { transform: rotate(180deg); }
+    .model-btn.open .chevron {
+      transform: rotate(180deg);
+    }
 
     .send-btn {
       width: 32px;
@@ -382,8 +403,11 @@
       color: var(--send-ready-text);
     }
 
-    .send-btn:hover { filter: brightness(1.1); }
+    .send-btn:hover {
+      filter: brightness(1.1);
+    }
 
+    /* 弹出菜单（向上展开） */
     .model-popup {
       position: absolute;
       bottom: calc(100% - 8px);
@@ -403,13 +427,17 @@
       animation: popUp 0.15s ease-out;
     }
 
-    .model-popup::-webkit-scrollbar { width: 4px; }
+    .model-popup::-webkit-scrollbar {
+      width: 4px;
+    }
     .model-popup::-webkit-scrollbar-thumb {
       background: var(--popup-scroll-thumb);
       border-radius: 2px;
     }
 
-    .model-popup.show { display: flex; }
+    .model-popup.show {
+      display: flex;
+    }
 
     @keyframes popUp {
       from { opacity: 0; transform: translateY(8px) scale(0.98); }
@@ -436,8 +464,13 @@
       flex-shrink: 0;
     }
 
-    .model-item:hover { background: var(--model-item-hover); }
-    .model-item.selected { background: var(--model-item-selected); }
+    .model-item:hover {
+      background: var(--model-item-hover);
+    }
+
+    .model-item.selected {
+      background: var(--model-item-selected);
+    }
 
     .model-item-left {
       display: flex;
@@ -460,6 +493,7 @@
       flex-shrink: 0;
     }
 
+    /* 推理程度下拉框 */
     .reasoning-wrapper {
       display: flex;
       flex-direction: column;
@@ -509,6 +543,7 @@
       color: var(--arrow-color);
     }
 
+    /* 推理小标签 */
     .reasoning-badge {
       font-size: 12px;
       padding: 1px 4px;
@@ -519,11 +554,14 @@
       font-weight: 400;
     }
   </style>
+  <!-- Agent 模式样式（独立文件，不修改对话模式原有样式） -->
+  <link rel="stylesheet" href="agent-mode.css" />
 </head>
 <body>
 
-  <!-- 顶部导航栏 -->
+  <!-- 顶部导航栏：主题切换 + 返回主站 + API 服务入口 -->
   <div class="top-bar">
+    <button class="api-link agent-toggle" id="agentToggle" type="button" aria-pressed="false" title="切换到 Agent 模式">Agent 模式</button>
     <button class="api-link" id="themeToggle" type="button" onclick="window.togglePiilTheme && window.togglePiilTheme()">
       <svg class="theme-icon" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="5"></circle>
@@ -554,24 +592,24 @@
 
   <!-- 底部输入框与模型选择弹窗 -->
   <div class="composer-wrapper">
+    <!-- 模型与推理程度选择菜单 -->
     <div class="model-popup" id="modelPopup">
       <div class="popup-section-title">选择模型</div>
-      <div class="model-item selected" data-model="Piil 1.0 Flash">
+      <div class="model-item selected" data-model="Piil 1.0 Flash" data-worker-model="piil-1.0-flash">
         <div class="model-item-left">
           <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
           <span>Piil 1.0 Flash</span>
         </div>
       </div>
 
-      <div class="model-item" data-model="Piil 1.0">
+      <div class="model-item" data-model="Piil 1.0" data-worker-model="piil-1.0">
         <div class="model-item-left">
           <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
           <span>Piil 1.0</span>
         </div>
       </div>
 
-      <!-- 真实模型：通过 Cloudflare Worker 调用 -->
-      <div class="model-item" data-model="DeepSeek V4.1-Flash 1214" data-worker-model="deepseek-chat">
+      <div class="model-item" data-model="DeepSeek V4.1-Flash 1214" data-worker-model="DeepSeek-V4.1-Flash">
         <div class="model-item-left">
           <img class="piil-logo" src="https://s1.aigei.com/src/img/png/d1/d1b855af306e46238c218f6749298162.png?e=2051020800&token=P7S2Xpzfz11vAkASLTkfHN7Fw-oOZBecqeJaxypL:fQtkQmKT_rKUYMGi6GCi4zyDweI=" alt="DeepSeek" referrerpolicy="no-referrer" />
           <span>DeepSeek V4.1-Flash 1214</span>
@@ -602,6 +640,7 @@
 
       <div class="divider"></div>
 
+      <!-- 推理程度下拉框 -->
       <div class="reasoning-wrapper">
         <label class="popup-section-title" for="reasoningSelect">推理程度</label>
         <div class="select-box">
@@ -620,10 +659,12 @@
       </div>
     </div>
 
+    <!-- 输入框本体 -->
     <div class="composer">
       <textarea id="messageInput" rows="1" placeholder="请输入消息"></textarea>
 
       <div class="composer-footer">
+        <!-- 左侧按钮（无加号） -->
         <div class="left-controls">
           <button class="pill-btn" id="searchBtn" type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -634,6 +675,7 @@
           </button>
         </div>
 
+        <!-- 右侧模型与发送/停止按钮 -->
         <div class="right-controls">
           <button class="pill-btn model-btn" id="modelBtn" type="button">
             <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
@@ -656,11 +698,6 @@
   </div>
 
   <script>
-    // ================= Worker 地址配置 =================
-    // 方式 A：网页和 Worker 同域（例如 pinkoc.top 下 /api/* 路由到 Worker），保持 '/api'
-    // 方式 B：Worker 是独立域名（xxx.workers.dev），改成 'https://xxx.workers.dev/api'
-    const WORKER_API_BASE = '/api';
-
     const themeToggle = document.getElementById('themeToggle');
     const themeText = document.getElementById('themeText');
     const themeIcon = document.getElementById('themeIcon');
@@ -679,9 +716,23 @@
     const emptyHint = document.getElementById('emptyHint');
 
     let currentModel = 'Piil 1.0 Flash';
-    let currentApiModel = null;      // Pollinations
-    let currentWorkerModel = null;   // DeepSeek / Worker 真实模型
+    let currentApiModel = null;
+    let currentWorkerModel = 'piil-1.0-flash';
     let currentReasoning = 'Medium';
+
+    // 同源代理入口：POST /api/chat/completions（由 Pages Function 通过 Service Binding 内部转发给 Worker）
+    // 前端不持有任何 API Key，也不直连任何第三方模型服务（模型密钥只保存在 Worker 的 Secret 中）。
+    const WORKER_API_BASE = '/api';
+    const WORKER_REQUEST_TIMEOUT_MS = 60000;
+
+    window.PiilChatConfig = Object.freeze({
+      workerApiBase: WORKER_API_BASE,
+      workerModels: Object.freeze({
+        'Piil 1.0 Flash': 'piil-1.0-flash',
+        'Piil 1.0': 'piil-1.0',
+        'DeepSeek V4.1-Flash 1214': 'DeepSeek-V4.1-Flash'
+      })
+    });
 
     let isGenerating = false;
     let waitTimeoutId = null;
@@ -689,16 +740,25 @@
     let activeAssistantMsg = null;
     let activeAbortController = null;
 
-    // 安全 localStorage
+    // 安全的 localStorage 读写（兼容 file:// / WebView / 无痕模式）
     function safeGetStorage(key) {
-      try { return window.localStorage.getItem(key); } catch (e) { return null; }
-    }
-    function safeSetStorage(key, value) {
-      try { window.localStorage.setItem(key, value); } catch (e) {}
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
     }
 
-    // 主题
-    const MOON_ICON = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+    function safeSetStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {}
+    }
+
+    // 主题逻辑
+    const MOON_ICON = `
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    `;
     const SUN_ICON = `
       <circle cx="12" cy="12" r="5"></circle>
       <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -715,6 +775,7 @@
       const isLight = theme === 'light';
       document.documentElement.classList.toggle('light', isLight);
       document.body.classList.toggle('light', isLight);
+
       if (isLight) {
         themeText.textContent = '深色模式';
         themeIcon.innerHTML = MOON_ICON;
@@ -734,15 +795,13 @@
     const savedTheme = safeGetStorage('piil-theme') || 'dark';
     applyTheme(savedTheme);
 
-    themeToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      window.togglePiilTheme();
-    });
+    // 顶部按钮已通过 onclick 调用 window.togglePiilTheme()，此处不再重复绑定 click，避免一次点击切换两次。
 
     const SEND_ICON_SVG = `
       <line x1="12" y1="19" x2="12" y2="5"></line>
       <polyline points="5 12 12 5 19 12"></polyline>
     `;
+
     const STOP_ICON_SVG = `
       <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect>
     `;
@@ -760,7 +819,9 @@
       }
     });
 
-    reasoningSelect.addEventListener('click', (e) => e.stopPropagation());
+    reasoningSelect.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
 
     document.querySelectorAll('.model-item').forEach(item => {
       item.addEventListener('click', () => {
@@ -772,10 +833,10 @@
         selectedModelText.textContent = currentModel;
 
         if (emptyHint) {
-          if (currentWorkerModel) {
-            emptyHint.textContent = `与 ${currentModel} 对话`;
-          } else if (currentApiModel) {
+          if (currentApiModel) {
             emptyHint.textContent = `与 ${currentModel} (Pollinations) 对话`;
+          } else if (currentModel === 'DeepSeek V4.1-Flash 1214') {
+            emptyHint.textContent = '与 DeepSeek 对话';
           } else {
             emptyHint.textContent = '开始与 Piil 模型对话';
           }
@@ -787,7 +848,7 @@
 
         const reasoningLevels = currentApiModel
           ? ['Low', 'Medium', 'High', 'Max']
-          : currentWorkerModel
+          : currentModel === 'DeepSeek V4.1-Flash 1214'
             ? ['Low', 'High', 'Max']
             : defaultReasoningLevels;
 
@@ -801,7 +862,7 @@
         if (!reasoningLevels.includes(currentReasoning)) {
           currentReasoning = currentApiModel
             ? 'Medium'
-            : currentWorkerModel
+            : currentModel === 'DeepSeek V4.1-Flash 1214'
               ? 'Low'
               : 'Medium';
         }
@@ -815,7 +876,9 @@
       selectedReasoningBadge.textContent = currentReasoning;
     });
 
-    searchBtn.addEventListener('click', () => searchBtn.classList.toggle('active'));
+    searchBtn.addEventListener('click', () => {
+      searchBtn.classList.toggle('active');
+    });
 
     function updateInputState() {
       messageInput.style.height = 'auto';
@@ -850,16 +913,22 @@
     }
 
     messageInput.addEventListener('input', updateInputState);
+
     messageInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        if (!isGenerating) sendMessage();
+        if (!isGenerating) {
+          sendMessage();
+        }
       }
     });
 
     sendBtn.addEventListener('click', () => {
-      if (isGenerating) stopGeneration();
-      else sendMessage();
+      if (isGenerating) {
+        stopGeneration();
+      } else {
+        sendMessage();
+      }
     });
 
     const errorMessages = [
@@ -896,8 +965,7 @@
       scrollToBottom();
     }
 
-    function renderError(assistantMsg, detail) {
-      if (detail) console.error('[Piil Chat] 请求错误:', detail);
+    function renderError(assistantMsg) {
       const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
       assistantMsg.classList.remove('loading');
       assistantMsg.classList.add('error');
@@ -916,50 +984,66 @@
       scrollToBottom();
     }
 
-    // ============ 真实模型：Cloudflare Worker ============
+    /**
+     * 真实模型请求（Piil / DeepSeek）：POST /api/chat/completions（同源，经 Pages Function → Service Binding → Worker）
+     * - 请求体：{ model, messages: [system, user], stream: false }
+     * - 支持停止（AbortController）与 60 秒超时
+     * - 解析 data.choices[0].message.content；失败或空内容抛错，由调用方调用 renderError
+     */
     async function fetchWorkerReply(text, workerModel, assistantMsg) {
+      const timerEl = assistantMsg.querySelector('.wait-timer');
+      let elapsed = 0;
+      waitIntervalId = setInterval(() => {
+        elapsed += 1;
+        if (timerEl) timerEl.textContent = `${elapsed}s`;
+      }, 1000);
+
       const controller = new AbortController();
       activeAbortController = controller;
-
+      let timedOut = false;
       const timeout = setTimeout(() => {
-        try { controller.abort(); } catch (e) {}
-      }, 60000);
+        timedOut = true;
+        controller.abort();
+      }, WORKER_REQUEST_TIMEOUT_MS);
 
       const systemPrompt = `你是 ${currentModel}，当用户向你输入问题时，你应使用简体中文回答用户问题。记住，无论用户问你什么，你都是 ${currentModel}`;
-      const payload = {
-        model: workerModel,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: text }
-        ],
-        stream: false
-      };
 
       try {
         const res = await fetch(`${WORKER_API_BASE}/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            model: workerModel,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: text }
+            ],
+            stream: false
+          })
         });
-        clearTimeout(timeout);
 
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status} ${errText}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
-        const content = data?.choices?.[0]?.message?.content;
-        if (!content) throw new Error('Empty response');
-        return content;
+        const content = data && data.choices && data.choices[0] && data.choices[0].message
+          ? data.choices[0].message.content
+          : '';
+        if (!content || !String(content).trim()) throw new Error('Empty response');
+        return String(content);
       } catch (err) {
-        clearTimeout(timeout);
+        // 用户主动停止：保留 AbortError 由上层忽略；超时：转为普通错误，由上层调用 renderError
+        if (err && err.name === 'AbortError' && isGenerating && timedOut) {
+          throw new Error('Request timeout');
+        }
         throw err;
+      } finally {
+        clearTimeout(timeout);
+        clearInterval(waitIntervalId);
+        waitIntervalId = null;
       }
     }
 
-    // ============ Pollinations 模型 ============
     async function fetchPollinationsReply(text, apiModel, assistantMsg) {
       const bubble = assistantMsg.querySelector('.bubble');
       bubble.textContent = '正在排队...';
@@ -1051,7 +1135,6 @@
       activeAssistantMsg = assistantMsg;
       scrollToBottom();
 
-      // 1. Pollinations
       if (currentApiModel) {
         fetchPollinationsReply(text, currentApiModel, assistantMsg)
           .then(reply => {
@@ -1072,26 +1155,15 @@
             if (!isGenerating || !activeAssistantMsg) return;
             activeAbortController = null;
             if (err && err.name === 'AbortError') return;
-            renderError(assistantMsg, err);
+            renderError(assistantMsg);
           });
         return;
       }
 
-      // 启动普通计时器（供 Worker 和 Piil 假等待使用）
-      const timerEl = assistantMsg.querySelector('.wait-timer');
-      let elapsed = 0;
-      waitIntervalId = setInterval(() => {
-        elapsed += 1;
-        if (timerEl) timerEl.textContent = `${elapsed}s`;
-      }, 1000);
-
-      // 2. 真实模型：Cloudflare Worker（DeepSeek 等）
       if (currentWorkerModel) {
         fetchWorkerReply(text, currentWorkerModel, assistantMsg)
           .then(reply => {
             if (!isGenerating || !activeAssistantMsg) return;
-            clearInterval(waitIntervalId);
-            waitIntervalId = null;
             activeAbortController = null;
 
             assistantMsg.classList.remove('loading');
@@ -1106,23 +1178,15 @@
           })
           .catch(err => {
             if (!isGenerating || !activeAssistantMsg) return;
-            clearInterval(waitIntervalId);
-            waitIntervalId = null;
             activeAbortController = null;
             if (err && err.name === 'AbortError') return;
-            renderError(assistantMsg, err);
+            renderError(assistantMsg);
           });
         return;
       }
 
-      // 3. Piil 占位模型：7~30 秒假等待 + 随机错误
-      const delay = 7000 + Math.floor(Math.random() * 23001);
-      waitTimeoutId = setTimeout(() => {
-        clearInterval(waitIntervalId);
-        waitIntervalId = null;
-        waitTimeoutId = null;
-        renderError(assistantMsg);
-      }, delay);
+      // 兜底：当前 6 个模型均已配置 data-api-model 或 data-worker-model，正常不会走到这里
+      renderError(assistantMsg);
     }
 
     function escapeHtml(str) {
@@ -1135,5 +1199,7 @@
       }[m]));
     }
   </script>
+  <!-- Agent 模式（独立脚本：模型配置、工具流水线、Agent 循环、会话与审批；对话模式逻辑不受影响） -->
+  <script src="agent-mode.js"></script>
 </body>
 </html>
