@@ -687,11 +687,39 @@
   </style>
   <!-- Agent 模式样式（独立文件，不修改对话模式原有样式） -->
   <link rel="stylesheet" href="agent-mode.css" />
+  <!-- 历史对话侧边栏样式（独立文件） -->
+  <link rel="stylesheet" href="chat-history.css" />
 </head>
 <body>
 
-  <!-- 顶部导航栏：下载客户端（左上角，仅网页端）+ Agent 模式（仅客户端）+ 主题切换 + 返回主站 + API 服务入口 -->
+  <!-- 历史对话侧边栏（localStorage 持久化，按时间分组；不修改对话模式请求逻辑） -->
+  <div class="history-backdrop" id="historyBackdrop" hidden></div>
+  <aside class="history-drawer" id="historyDrawer" aria-hidden="true" aria-label="历史对话">
+    <div class="history-head">
+      <div class="history-brand">
+        <img src="https://www.pinkoc.top/logo.png" alt="Piil" width="24" height="24" referrerpolicy="no-referrer" />
+        <span>历史对话</span>
+      </div>
+      <div class="history-head-actions">
+        <button class="history-btn" id="historyNewBtn" type="button" title="新建对话">新建</button>
+        <button class="history-btn history-close" id="historyCloseBtn" type="button" title="关闭">×</button>
+      </div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+    <div class="history-foot">
+      <button class="history-clear" id="historyClearBtn" type="button">清空全部对话</button>
+    </div>
+  </aside>
+
+  <!-- 顶部导航栏：历史对话 + 下载客户端（左上角，仅网页端）+ Agent 模式（仅客户端）+ 主题切换 + 返回主站 + API 服务入口 -->
   <div class="top-bar">
+    <button class="api-link history-toggle" id="historyToggle" type="button" title="查看历史对话">
+      <svg class="history-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="12 7 12 12 15 14"></polyline>
+      </svg>
+      <span>历史对话</span>
+    </button>
     <a class="api-link download-client-link" href="https://www.pinkoc.top/Piil/#download" target="_blank" rel="noopener noreferrer" title="前往官网下载 Piil 客户端">
       <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1140,6 +1168,7 @@
         activeAssistantMsg.classList.add('stopped');
         activeAssistantMsg.innerHTML = `<div class="bubble">已停止思考</div>`;
         activeAssistantMsg = null;
+        if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant('已停止思考', 'stopped');
       }
 
       setGeneratingState(false);
@@ -1161,6 +1190,7 @@
         </div>
       `;
       activeAssistantMsg = null;
+      if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(randomError, 'error');
       setGeneratingState(false);
       scrollToBottom();
     }
@@ -1308,6 +1338,7 @@
       userMsg.className = 'message user';
       userMsg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
       chatContainer.appendChild(userMsg);
+      if (window.PiilChatHistory) window.PiilChatHistory.recordUser(text);
 
       messageInput.value = '';
       setGeneratingState(true);
@@ -1330,6 +1361,7 @@
             assistantMsg.classList.remove('loading');
             assistantMsg.innerHTML = `<div class="bubble">${formatAssistantHtml(reply)}</div>`;
             activeAssistantMsg = null;
+            if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(reply, 'ok');
             setGeneratingState(false);
             scrollToBottom();
           })
@@ -1351,6 +1383,7 @@
             assistantMsg.classList.remove('loading');
             assistantMsg.innerHTML = `<div class="bubble">${formatAssistantHtml(reply)}</div>`;
             activeAssistantMsg = null;
+            if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(reply, 'ok');
             setGeneratingState(false);
             scrollToBottom();
           })
@@ -1472,6 +1505,9 @@
       return s;
     }
 
+    window.PiilChatFormat = { escapeHtml: escapeHtml, formatAssistantHtml: formatAssistantHtml };
+    window.PiilChatIsGenerating = () => isGenerating;
+
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, (m) => ({
         '&': '&amp;',
@@ -1482,6 +1518,8 @@
       }[m]));
     }
   </script>
+  <!-- 历史对话侧边栏（网页端与客户端均启用） -->
+  <script src="chat-history.js"></script>
   <!-- Agent 模式（独立脚本：模型配置、工具流水线、Agent 循环、会话与审批；对话模式逻辑不受影响）
        仅在客户端加载：网页端不加载该脚本，也不暴露 window.PiilAgent -->
   <script>

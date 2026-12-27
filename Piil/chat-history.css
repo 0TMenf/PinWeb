@@ -1,0 +1,226 @@
+/* ============================================================================
+   Piil 历史对话侧边栏（独立文件，不修改对话模式原有布局）
+   - 复用 chat.html 的深色 / 浅色主题变量
+   - 间距只使用 1px / 2px / 4px / 8px / 16px / 24px / 32px
+   - 无 Base64、无外部框架、图标仅用 https://www.pinkoc.top/logo.png
+   ============================================================================ */
+
+.history-toggle {
+  flex-shrink: 0;
+}
+
+.history-toggle .history-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.history-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.36);
+  z-index: 240;
+}
+
+.history-backdrop[hidden] {
+  display: none;
+}
+
+.history-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  max-width: 85vw;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-body);
+  border-right: 1px solid var(--border-composer);
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+}
+
+.history-drawer.open {
+  transform: translateX(0);
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 16px 8px;
+  border-bottom: 1px solid var(--border-composer);
+  flex-shrink: 0;
+}
+
+.history-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.history-brand img {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  display: block;
+}
+
+.history-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.history-btn {
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  border-radius: 8px;
+  color: var(--text-main);
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.history-btn:hover {
+  background: var(--pill-hover-bg);
+  border-color: var(--pill-hover-border);
+}
+
+.history-close {
+  padding: 2px 8px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.history-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 8px 16px;
+}
+
+.history-group-title {
+  padding: 16px 8px 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.history-group:first-child .history-group-title {
+  padding-top: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px;
+  margin: 2px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.history-item:hover {
+  background: var(--pill-hover-bg);
+}
+
+.history-item.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+}
+
+.history-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item-edit {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 2px 4px;
+  border: 1px solid var(--border-composer-focus);
+  border-radius: 4px;
+  background: var(--surface-composer);
+  color: var(--text-main);
+  font-size: 14px;
+  outline: none;
+}
+
+.history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.history-item:hover .history-item-actions,
+.history-item.active .history-item-actions,
+.history-item:focus-within .history-item-actions {
+  opacity: 1;
+}
+
+.history-item-action {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-muted);
+  padding: 2px 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.history-item-action:hover {
+  color: var(--text-main);
+  border-color: var(--pill-border);
+}
+
+.history-item-action.confirm-delete {
+  color: var(--error-color);
+  border-color: var(--error-color);
+}
+
+.history-empty {
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.history-foot {
+  padding: 8px 16px 16px;
+  border-top: 1px solid var(--border-composer);
+  flex-shrink: 0;
+}
+
+.history-clear {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--pill-border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  padding: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.history-clear:hover {
+  color: var(--error-color);
+  border-color: var(--error-color);
+}
