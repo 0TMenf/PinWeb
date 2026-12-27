@@ -457,6 +457,13 @@
         </div>
       </div>
 
+      <div class="model-item" data-model="DeepSeek V4.1-Flash 1214">
+        <div class="model-item-left">
+          <img class="piil-logo" src="https://s1.aigei.com/src/img/png/d1/d1b855af306e46238c218f6749298162.png?e=2051020800&token=P7S2Xpzfz11vAkASLTkfHN7Fw-oOZBecqeJaxypL:fQtkQmKT_rKUYMGi6GCi4zyDweI=" alt="DeepSeek" referrerpolicy="no-referrer" />
+          <span>DeepSeek V4.1-Flash 1214</span>
+        </div>
+      </div>
+
       <div class="divider"></div>
 
       <!-- 推理程度下拉框 -->
@@ -522,6 +529,8 @@
     const selectedModelText = document.getElementById('selectedModelText');
     const selectedReasoningBadge = document.getElementById('selectedReasoningBadge');
     const reasoningSelect = document.getElementById('reasoningSelect');
+    const selectedModelIcon = modelBtn.querySelector('img');
+    const defaultReasoningLevels = Array.from(reasoningSelect.options, option => option.value);
     const searchBtn = document.getElementById('searchBtn');
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
@@ -569,6 +578,30 @@
         item.classList.add('selected');
         currentModel = item.dataset.model;
         selectedModelText.textContent = currentModel;
+        if (emptyHint) {
+          emptyHint.textContent = currentModel === 'DeepSeek V4.1-Flash 1214'
+            ? '与 DeepSeek 对话'
+            : '开始与 Piil 模型对话';
+        }
+
+        const modelIcon = item.querySelector('img');
+        selectedModelIcon.src = modelIcon.src;
+        selectedModelIcon.alt = modelIcon.alt;
+
+        const reasoningLevels = currentModel === 'DeepSeek V4.1-Flash 1214'
+          ? ['Low', 'High', 'Max']
+          : defaultReasoningLevels;
+        reasoningSelect.replaceChildren(...reasoningLevels.map(level => {
+          const option = document.createElement('option');
+          option.value = level;
+          option.textContent = level;
+          return option;
+        }));
+        if (!reasoningLevels.includes(currentReasoning)) {
+          currentReasoning = currentModel === 'DeepSeek V4.1-Flash 1214' ? 'Low' : 'Medium';
+        }
+        reasoningSelect.value = currentReasoning;
+        selectedReasoningBadge.textContent = currentReasoning;
       });
     });
 
