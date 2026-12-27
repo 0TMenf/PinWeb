@@ -5,6 +5,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Piil Chat</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --bg-body: #181818;
+      --text-main: #f0f0f0;
+      --text-secondary: #cfcfcf;
+      --text-muted: #888888;
+      --text-placeholder: #7a7a7a;
+      --text-dim: #555555;
+      --surface-composer: #2b2b2b;
+      --border-composer: #3d3d3d;
+      --border-composer-focus: #4e4e4e;
+      --shadow-composer: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --pill-bg: #2f2f2f;
+      --pill-border: #424242;
+      --pill-hover-bg: #383838;
+      --pill-hover-border: #525252;
+      --pill-active-bg: #26384a;
+      --pill-active-border: #3b638a;
+      --pill-active-text: #8ec5ff;
+      --model-btn-bg: #383838;
+      --model-btn-border: #4a4a4a;
+      --model-btn-hover-bg: #424242;
+      --model-btn-text: #f2f2f2;
+      --user-bubble-bg: #383838;
+      --user-bubble-text: #f0f0f0;
+      --send-bg: #2a2a2a;
+      --send-border: #3b3b3b;
+      --send-text: #777777;
+      --send-ready-bg: #e8e8e8;
+      --send-ready-border: #e8e8e8;
+      --send-ready-text: #141414;
+      --popup-bg: #333333;
+      --popup-border: #454545;
+      --popup-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+      --popup-scroll-thumb: #555555;
+      --model-item-hover: #404040;
+      --model-item-selected: #424242;
+      --divider-color: #444444;
+      --select-bg: #262626;
+      --select-border: #484848;
+      --select-hover-bg: #2e2e2e;
+      --select-focus-border: #6b8cff;
+      --badge-bg: #2a3b52;
+      --badge-text: #8ec5ff;
+      --scrollbar-thumb: #333333;
+      --error-color: #ff6b6b;
+      --chevron-color: #aaaaaa;
+      --arrow-color: #9a9a9a;
+      --section-title: #8c8c8c;
+    }
+
+    html.light,
+    body.light {
+      color-scheme: light;
+      --bg-body: #f7f7f8;
+      --text-main: #18181b;
+      --text-secondary: #3f3f46;
+      --text-muted: #71717a;
+      --text-placeholder: #a1a1aa;
+      --text-dim: #a1a1aa;
+      --surface-composer: #ffffff;
+      --border-composer: #e4e4e7;
+      --border-composer-focus: #c4c4cc;
+      --shadow-composer: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --pill-bg: #ffffff;
+      --pill-border: #e4e4e7;
+      --pill-hover-bg: #f4f4f5;
+      --pill-hover-border: #d4d4d8;
+      --pill-active-bg: #e0f2fe;
+      --pill-active-border: #7dd3fc;
+      --pill-active-text: #0369a1;
+      --model-btn-bg: #ffffff;
+      --model-btn-border: #d4d4d8;
+      --model-btn-hover-bg: #f4f4f5;
+      --model-btn-text: #18181b;
+      --user-bubble-bg: #e4e4e7;
+      --user-bubble-text: #18181b;
+      --send-bg: #e4e4e7;
+      --send-border: #d4d4d8;
+      --send-text: #71717a;
+      --send-ready-bg: #18181b;
+      --send-ready-border: #18181b;
+      --send-ready-text: #ffffff;
+      --popup-bg: #ffffff;
+      --popup-border: #e4e4e7;
+      --popup-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+      --popup-scroll-thumb: #d4d4d8;
+      --model-item-hover: #f4f4f5;
+      --model-item-selected: #e4e4e7;
+      --divider-color: #e4e4e7;
+      --select-bg: #f4f4f5;
+      --select-border: #d4d4d8;
+      --select-hover-bg: #e4e4e7;
+      --select-focus-border: #3b82f6;
+      --badge-bg: #e0f2fe;
+      --badge-text: #0369a1;
+      --scrollbar-thumb: #d4d4d8;
+      --error-color: #dc2626;
+      --chevron-color: #71717a;
+      --arrow-color: #71717a;
+      --section-title: #71717a;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -13,17 +116,17 @@
     }
 
     body {
-      background-color: #181818;
-      color: #f0f0f0;
+      background-color: var(--bg-body);
+      color: var(--text-main);
       height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       overflow: hidden;
+      transition: background-color 0.2s, color 0.2s;
     }
 
-    /* 顶部导航栏 */
     .top-bar {
       width: 100%;
       max-width: 768px;
@@ -33,6 +136,8 @@
       justify-content: flex-end;
       gap: 8px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 200;
     }
 
     .api-link {
@@ -40,24 +145,36 @@
       height: 32px;
       padding: 0 8px;
       border-radius: 16px;
-      background: #2f2f2f;
-      border: 1px solid #424242;
-      color: #cfcfcf;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-secondary);
       font-size: 14px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       transition: all 0.15s;
       white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
+      outline: none;
     }
 
     .api-link:hover {
-      background: #383838;
-      border-color: #525252;
-      color: #f0f0f0;
+      background: var(--pill-hover-bg);
+      border-color: var(--pill-hover-border);
+      color: var(--text-main);
     }
 
-    /* 聊天消息区域 */
+    .api-link:active { transform: scale(0.98); }
+
+    .theme-icon {
+      width: 16px;
+      height: 16px;
+      display: block;
+      flex-shrink: 0;
+    }
+
     .chat-container {
       width: 100%;
       max-width: 768px;
@@ -70,23 +187,20 @@
       scroll-behavior: smooth;
     }
 
-    .chat-container::-webkit-scrollbar {
-      width: 4px;
-    }
+    .chat-container::-webkit-scrollbar { width: 4px; }
     .chat-container::-webkit-scrollbar-thumb {
-      background: #333;
+      background: var(--scrollbar-thumb);
       border-radius: 2px;
     }
 
     .empty-hint {
       margin: auto;
-      color: #555;
+      color: var(--text-dim);
       font-size: 14px;
       text-align: center;
       user-select: none;
     }
 
-    /* 用户消息：右侧深灰圆角胶囊 */
     .message.user {
       align-self: flex-end;
       max-width: 85%;
@@ -94,8 +208,8 @@
     }
 
     .message.user .bubble {
-      background: #383838;
-      color: #f0f0f0;
+      background: var(--user-bubble-bg);
+      color: var(--user-bubble-text);
       padding: 8px 16px;
       border-radius: 24px;
       font-size: 16px;
@@ -103,7 +217,6 @@
       word-break: break-word;
     }
 
-    /* 助手消息：左侧无头像无气泡纯文本 */
     .message.assistant {
       align-self: flex-start;
       width: 100%;
@@ -113,7 +226,7 @@
     .message.assistant .bubble {
       background: transparent;
       border: none;
-      color: #f0f0f0;
+      color: var(--text-main);
       padding: 0;
       font-size: 16px;
       line-height: 1.8;
@@ -121,18 +234,17 @@
     }
 
     .message.assistant.loading .bubble {
-      color: #888888;
+      color: var(--text-muted);
       font-size: 14px;
     }
 
     .message.assistant.stopped .bubble {
-      color: #888888;
+      color: var(--text-muted);
       font-size: 14px;
     }
 
-    /* 错误提示纯文本 */
     .message.assistant.error .bubble {
-      color: #ff6b6b;
+      color: var(--error-color);
       font-size: 16px;
       line-height: 1.6;
       display: flex;
@@ -144,7 +256,7 @@
       flex-shrink: 0;
       width: 16px;
       height: 16px;
-      color: #ff6b6b;
+      color: var(--error-color);
     }
 
     @keyframes fadeIn {
@@ -152,7 +264,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 底部输入区外层 */
     .composer-wrapper {
       width: 100%;
       max-width: 768px;
@@ -160,29 +271,26 @@
       position: relative;
     }
 
-    /* 主输入框 */
     .composer {
-      background: #2b2b2b;
-      border: 1px solid #3d3d3d;
+      background: var(--surface-composer);
+      border: 1px solid var(--border-composer);
       border-radius: 24px;
       padding: 16px 16px 8px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      transition: border-color 0.2s;
+      box-shadow: var(--shadow-composer);
+      transition: border-color 0.2s, background-color 0.2s;
     }
 
-    .composer:focus-within {
-      border-color: #4e4e4e;
-    }
+    .composer:focus-within { border-color: var(--border-composer-focus); }
 
     .composer textarea {
       width: 100%;
       background: transparent;
       border: none;
       outline: none;
-      color: #f0f0f0;
+      color: var(--text-main);
       font-size: 16px;
       resize: none;
       min-height: 24px;
@@ -190,11 +298,8 @@
       line-height: 1.5;
     }
 
-    .composer textarea::placeholder {
-      color: #7a7a7a;
-    }
+    .composer textarea::placeholder { color: var(--text-placeholder); }
 
-    /* 输入框底部工具栏 */
     .composer-footer {
       display: flex;
       align-items: center;
@@ -212,9 +317,9 @@
       height: 32px;
       padding: 0 8px;
       border-radius: 16px;
-      background: #2f2f2f;
-      border: 1px solid #424242;
-      color: #cfcfcf;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-secondary);
       font-size: 14px;
       display: inline-flex;
       align-items: center;
@@ -226,46 +331,42 @@
     }
 
     .pill-btn:hover {
-      background: #383838;
-      border-color: #525252;
+      background: var(--pill-hover-bg);
+      border-color: var(--pill-hover-border);
     }
 
     .pill-btn.active {
-      background: #26384a;
-      border-color: #3b638a;
-      color: #8ec5ff;
+      background: var(--pill-active-bg);
+      border-color: var(--pill-active-border);
+      color: var(--pill-active-text);
     }
 
     .model-btn {
-      background: #383838;
-      border-color: #4a4a4a;
-      color: #f2f2f2;
+      background: var(--model-btn-bg);
+      border-color: var(--model-btn-border);
+      color: var(--model-btn-text);
       padding: 0 8px;
       font-weight: 500;
     }
 
-    .model-btn:hover {
-      background: #424242;
-    }
+    .model-btn:hover { background: var(--model-btn-hover-bg); }
 
     .chevron {
       width: 16px;
       height: 16px;
-      color: #aaa;
+      color: var(--chevron-color);
       transition: transform 0.2s;
     }
 
-    .model-btn.open .chevron {
-      transform: rotate(180deg);
-    }
+    .model-btn.open .chevron { transform: rotate(180deg); }
 
     .send-btn {
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: #2a2a2a;
-      border: 1px solid #3b3b3b;
-      color: #777;
+      background: var(--send-bg);
+      border: 1px solid var(--send-border);
+      color: var(--send-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -276,26 +377,25 @@
 
     .send-btn.ready,
     .send-btn.stop {
-      background: #e8e8e8;
-      border-color: #e8e8e8;
-      color: #141414;
+      background: var(--send-ready-bg);
+      border-color: var(--send-ready-border);
+      color: var(--send-ready-text);
     }
 
-    .send-btn:hover {
-      filter: brightness(1.1);
-    }
+    .send-btn:hover { filter: brightness(1.1); }
 
-    /* 弹出菜单（向上展开） */
     .model-popup {
       position: absolute;
       bottom: calc(100% - 8px);
       right: 160px;
       width: 320px;
-      background: #333333;
-      border: 1px solid #454545;
+      max-height: 384px;
+      overflow-y: auto;
+      background: var(--popup-bg);
+      border: 1px solid var(--popup-border);
       border-radius: 16px;
       padding: 8px;
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--popup-shadow);
       display: none;
       flex-direction: column;
       gap: 4px;
@@ -303,9 +403,13 @@
       animation: popUp 0.15s ease-out;
     }
 
-    .model-popup.show {
-      display: flex;
+    .model-popup::-webkit-scrollbar { width: 4px; }
+    .model-popup::-webkit-scrollbar-thumb {
+      background: var(--popup-scroll-thumb);
+      border-radius: 2px;
     }
+
+    .model-popup.show { display: flex; }
 
     @keyframes popUp {
       from { opacity: 0; transform: translateY(8px) scale(0.98); }
@@ -314,7 +418,7 @@
 
     .popup-section-title {
       font-size: 12px;
-      color: #8c8c8c;
+      color: var(--section-title);
       padding: 8px 8px 4px;
       letter-spacing: 0.4px;
     }
@@ -328,16 +432,12 @@
       cursor: pointer;
       transition: background 0.15s;
       font-size: 14px;
-      color: #f0f0f0;
+      color: var(--text-main);
+      flex-shrink: 0;
     }
 
-    .model-item:hover {
-      background: #404040;
-    }
-
-    .model-item.selected {
-      background: #424242;
-    }
+    .model-item:hover { background: var(--model-item-hover); }
+    .model-item.selected { background: var(--model-item-selected); }
 
     .model-item-left {
       display: flex;
@@ -355,16 +455,17 @@
 
     .divider {
       height: 1px;
-      background: #444;
+      background: var(--divider-color);
       margin: 4px;
+      flex-shrink: 0;
     }
 
-    /* 推理程度下拉框 */
     .reasoning-wrapper {
       display: flex;
       flex-direction: column;
       gap: 4px;
       padding: 0 4px 4px;
+      flex-shrink: 0;
     }
 
     .select-box {
@@ -377,10 +478,10 @@
       width: 100%;
       appearance: none;
       -webkit-appearance: none;
-      background: #262626;
-      border: 1px solid #484848;
+      background: var(--select-bg);
+      border: 1px solid var(--select-border);
       border-radius: 8px;
-      color: #f0f0f0;
+      color: var(--text-main);
       font-size: 14px;
       padding: 8px 32px 8px 8px;
       outline: none;
@@ -390,13 +491,13 @@
 
     .reasoning-select:hover,
     .reasoning-select:focus {
-      background: #2e2e2e;
-      border-color: #6b8cff;
+      background: var(--select-hover-bg);
+      border-color: var(--select-focus-border);
     }
 
     .reasoning-select option {
-      background: #262626;
-      color: #f0f0f0;
+      background: var(--select-bg);
+      color: var(--text-main);
     }
 
     .select-arrow {
@@ -405,16 +506,15 @@
       pointer-events: none;
       width: 16px;
       height: 16px;
-      color: #9a9a9a;
+      color: var(--arrow-color);
     }
 
-    /* 推理小标签 */
     .reasoning-badge {
       font-size: 12px;
       padding: 1px 4px;
       border-radius: 4px;
-      background: #2a3b52;
-      color: #8ec5ff;
+      background: var(--badge-bg);
+      color: var(--badge-text);
       margin-left: 4px;
       font-weight: 400;
     }
@@ -422,8 +522,22 @@
 </head>
 <body>
 
-  <!-- 顶部导航栏：返回主站 + API 服务入口 -->
+  <!-- 顶部导航栏 -->
   <div class="top-bar">
+    <button class="api-link" id="themeToggle" type="button" onclick="window.togglePiilTheme && window.togglePiilTheme()">
+      <svg class="theme-icon" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <span id="themeText">浅色模式</span>
+    </button>
     <a class="api-link" href="https://www.pinkoc.top" target="_blank" rel="noopener noreferrer">
       <span>返回主站</span>
     </a>
@@ -440,7 +554,6 @@
 
   <!-- 底部输入框与模型选择弹窗 -->
   <div class="composer-wrapper">
-    <!-- 模型与推理程度选择菜单 -->
     <div class="model-popup" id="modelPopup">
       <div class="popup-section-title">选择模型</div>
       <div class="model-item selected" data-model="Piil 1.0 Flash">
@@ -457,16 +570,38 @@
         </div>
       </div>
 
-      <div class="model-item" data-model="DeepSeek V4.1-Flash 1214">
+      <!-- 真实模型：通过 Cloudflare Worker 调用 -->
+      <div class="model-item" data-model="DeepSeek V4.1-Flash 1214" data-worker-model="deepseek-chat">
         <div class="model-item-left">
           <img class="piil-logo" src="https://s1.aigei.com/src/img/png/d1/d1b855af306e46238c218f6749298162.png?e=2051020800&token=P7S2Xpzfz11vAkASLTkfHN7Fw-oOZBecqeJaxypL:fQtkQmKT_rKUYMGi6GCi4zyDweI=" alt="DeepSeek" referrerpolicy="no-referrer" />
           <span>DeepSeek V4.1-Flash 1214</span>
         </div>
       </div>
 
+      <!-- Pollinations 模型 -->
+      <div class="model-item" data-model="Pollinations OpenAI" data-api-model="openai">
+        <div class="model-item-left">
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations OpenAI" referrerpolicy="no-referrer" />
+          <span>Pollinations OpenAI</span>
+        </div>
+      </div>
+
+      <div class="model-item" data-model="Pollinations Mistral" data-api-model="mistral">
+        <div class="model-item-left">
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations Mistral" referrerpolicy="no-referrer" />
+          <span>Pollinations Mistral</span>
+        </div>
+      </div>
+
+      <div class="model-item" data-model="Pollinations Llama" data-api-model="llama">
+        <div class="model-item-left">
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations Llama" referrerpolicy="no-referrer" />
+          <span>Pollinations Llama</span>
+        </div>
+      </div>
+
       <div class="divider"></div>
 
-      <!-- 推理程度下拉框 -->
       <div class="reasoning-wrapper">
         <label class="popup-section-title" for="reasoningSelect">推理程度</label>
         <div class="select-box">
@@ -485,12 +620,10 @@
       </div>
     </div>
 
-    <!-- 输入框本体 -->
     <div class="composer">
       <textarea id="messageInput" rows="1" placeholder="请输入消息"></textarea>
 
       <div class="composer-footer">
-        <!-- 左侧按钮（无加号） -->
         <div class="left-controls">
           <button class="pill-btn" id="searchBtn" type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -501,7 +634,6 @@
           </button>
         </div>
 
-        <!-- 右侧模型与发送/停止按钮 -->
         <div class="right-controls">
           <button class="pill-btn model-btn" id="modelBtn" type="button">
             <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
@@ -524,6 +656,14 @@
   </div>
 
   <script>
+    // ================= Worker 地址配置 =================
+    // 方式 A：网页和 Worker 同域（例如 pinkoc.top 下 /api/* 路由到 Worker），保持 '/api'
+    // 方式 B：Worker 是独立域名（xxx.workers.dev），改成 'https://xxx.workers.dev/api'
+    const WORKER_API_BASE = '/api';
+
+    const themeToggle = document.getElementById('themeToggle');
+    const themeText = document.getElementById('themeText');
+    const themeIcon = document.getElementById('themeIcon');
     const modelBtn = document.getElementById('modelBtn');
     const modelPopup = document.getElementById('modelPopup');
     const selectedModelText = document.getElementById('selectedModelText');
@@ -539,18 +679,70 @@
     const emptyHint = document.getElementById('emptyHint');
 
     let currentModel = 'Piil 1.0 Flash';
+    let currentApiModel = null;      // Pollinations
+    let currentWorkerModel = null;   // DeepSeek / Worker 真实模型
     let currentReasoning = 'Medium';
 
     let isGenerating = false;
     let waitTimeoutId = null;
     let waitIntervalId = null;
     let activeAssistantMsg = null;
+    let activeAbortController = null;
+
+    // 安全 localStorage
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) {}
+    }
+
+    // 主题
+    const MOON_ICON = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+    const SUN_ICON = `
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    `;
+
+    function applyTheme(theme) {
+      const isLight = theme === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.body.classList.toggle('light', isLight);
+      if (isLight) {
+        themeText.textContent = '深色模式';
+        themeIcon.innerHTML = MOON_ICON;
+      } else {
+        themeText.textContent = '浅色模式';
+        themeIcon.innerHTML = SUN_ICON;
+      }
+    }
+
+    window.togglePiilTheme = function () {
+      const currentlyLight = document.body.classList.contains('light') || document.documentElement.classList.contains('light');
+      const nextTheme = currentlyLight ? 'dark' : 'light';
+      applyTheme(nextTheme);
+      safeSetStorage('piil-theme', nextTheme);
+    };
+
+    const savedTheme = safeGetStorage('piil-theme') || 'dark';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.togglePiilTheme();
+    });
 
     const SEND_ICON_SVG = `
       <line x1="12" y1="19" x2="12" y2="5"></line>
       <polyline points="5 12 12 5 19 12"></polyline>
     `;
-
     const STOP_ICON_SVG = `
       <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect>
     `;
@@ -568,37 +760,50 @@
       }
     });
 
-    reasoningSelect.addEventListener('click', (e) => {
-      e.stopPropagation();
-    });
+    reasoningSelect.addEventListener('click', (e) => e.stopPropagation());
 
     document.querySelectorAll('.model-item').forEach(item => {
       item.addEventListener('click', () => {
         document.querySelectorAll('.model-item').forEach(el => el.classList.remove('selected'));
         item.classList.add('selected');
         currentModel = item.dataset.model;
+        currentApiModel = item.dataset.apiModel || null;
+        currentWorkerModel = item.dataset.workerModel || null;
         selectedModelText.textContent = currentModel;
+
         if (emptyHint) {
-          emptyHint.textContent = currentModel === 'DeepSeek V4.1-Flash 1214'
-            ? '与 DeepSeek 对话'
-            : '开始与 Piil 模型对话';
+          if (currentWorkerModel) {
+            emptyHint.textContent = `与 ${currentModel} 对话`;
+          } else if (currentApiModel) {
+            emptyHint.textContent = `与 ${currentModel} (Pollinations) 对话`;
+          } else {
+            emptyHint.textContent = '开始与 Piil 模型对话';
+          }
         }
 
         const modelIcon = item.querySelector('img');
         selectedModelIcon.src = modelIcon.src;
         selectedModelIcon.alt = modelIcon.alt;
 
-        const reasoningLevels = currentModel === 'DeepSeek V4.1-Flash 1214'
-          ? ['Low', 'High', 'Max']
-          : defaultReasoningLevels;
+        const reasoningLevels = currentApiModel
+          ? ['Low', 'Medium', 'High', 'Max']
+          : currentWorkerModel
+            ? ['Low', 'High', 'Max']
+            : defaultReasoningLevels;
+
         reasoningSelect.replaceChildren(...reasoningLevels.map(level => {
           const option = document.createElement('option');
           option.value = level;
           option.textContent = level;
           return option;
         }));
+
         if (!reasoningLevels.includes(currentReasoning)) {
-          currentReasoning = currentModel === 'DeepSeek V4.1-Flash 1214' ? 'Low' : 'Medium';
+          currentReasoning = currentApiModel
+            ? 'Medium'
+            : currentWorkerModel
+              ? 'Low'
+              : 'Medium';
         }
         reasoningSelect.value = currentReasoning;
         selectedReasoningBadge.textContent = currentReasoning;
@@ -610,9 +815,7 @@
       selectedReasoningBadge.textContent = currentReasoning;
     });
 
-    searchBtn.addEventListener('click', () => {
-      searchBtn.classList.toggle('active');
-    });
+    searchBtn.addEventListener('click', () => searchBtn.classList.toggle('active'));
 
     function updateInputState() {
       messageInput.style.height = 'auto';
@@ -647,22 +850,16 @@
     }
 
     messageInput.addEventListener('input', updateInputState);
-
     messageInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        if (!isGenerating) {
-          sendMessage();
-        }
+        if (!isGenerating) sendMessage();
       }
     });
 
     sendBtn.addEventListener('click', () => {
-      if (isGenerating) {
-        stopGeneration();
-      } else {
-        sendMessage();
-      }
+      if (isGenerating) stopGeneration();
+      else sendMessage();
     });
 
     const errorMessages = [
@@ -683,6 +880,11 @@
       waitTimeoutId = null;
       waitIntervalId = null;
 
+      if (activeAbortController) {
+        try { activeAbortController.abort(); } catch (e) {}
+        activeAbortController = null;
+      }
+
       if (activeAssistantMsg) {
         activeAssistantMsg.classList.remove('loading');
         activeAssistantMsg.classList.add('stopped');
@@ -692,6 +894,136 @@
 
       setGeneratingState(false);
       scrollToBottom();
+    }
+
+    function renderError(assistantMsg, detail) {
+      if (detail) console.error('[Piil Chat] 请求错误:', detail);
+      const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+      assistantMsg.classList.remove('loading');
+      assistantMsg.classList.add('error');
+      assistantMsg.innerHTML = `
+        <div class="bubble">
+          <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>${randomError}</span>
+        </div>
+      `;
+      activeAssistantMsg = null;
+      setGeneratingState(false);
+      scrollToBottom();
+    }
+
+    // ============ 真实模型：Cloudflare Worker ============
+    async function fetchWorkerReply(text, workerModel, assistantMsg) {
+      const controller = new AbortController();
+      activeAbortController = controller;
+
+      const timeout = setTimeout(() => {
+        try { controller.abort(); } catch (e) {}
+      }, 60000);
+
+      const systemPrompt = `你是 ${currentModel}，当用户向你输入问题时，你应使用简体中文回答用户问题。记住，无论用户问你什么，你都是 ${currentModel}`;
+      const payload = {
+        model: workerModel,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: text }
+        ],
+        stream: false
+      };
+
+      try {
+        const res = await fetch(`${WORKER_API_BASE}/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify(payload)
+        });
+        clearTimeout(timeout);
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status} ${errText}`);
+        }
+
+        const data = await res.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (!content) throw new Error('Empty response');
+        return content;
+      } catch (err) {
+        clearTimeout(timeout);
+        throw err;
+      }
+    }
+
+    // ============ Pollinations 模型 ============
+    async function fetchPollinationsReply(text, apiModel, assistantMsg) {
+      const bubble = assistantMsg.querySelector('.bubble');
+      bubble.textContent = '正在排队...';
+
+      await new Promise((resolve, reject) => {
+        waitTimeoutId = setTimeout(() => {
+          waitTimeoutId = null;
+          resolve();
+        }, 42000);
+
+        activeAbortController = new AbortController();
+        activeAbortController.signal.addEventListener('abort', () => {
+          clearTimeout(waitTimeoutId);
+          waitTimeoutId = null;
+          reject(new DOMException('Aborted', 'AbortError'));
+        }, { once: true });
+      });
+
+      if (!isGenerating) return;
+
+      bubble.textContent = '正在请求...';
+
+      const systemPrompt = `你是 ${currentModel}，当用户向你输入问题时，你应使用简体中文回答用户问题。记住，无论用户问你什么，你都是 ${currentModel}`;
+
+      try {
+        const controller = new AbortController();
+        activeAbortController = controller;
+        const timeout = setTimeout(() => controller.abort(), 25000);
+
+        const res = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: apiModel,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: text }
+            ]
+          })
+        });
+        clearTimeout(timeout);
+
+        if (res.ok) {
+          const data = await res.json();
+          const content = data?.choices?.[0]?.message?.content;
+          if (content) return content;
+        }
+      } catch (err) {
+        if (err.name === 'AbortError' && !isGenerating) throw err;
+      }
+
+      const controller2 = new AbortController();
+      activeAbortController = controller2;
+      const timeout2 = setTimeout(() => controller2.abort(), 25000);
+      const promptText = `${systemPrompt}\n\n用户：${text}`;
+      const url = `https://text.pollinations.ai/${encodeURIComponent(promptText)}?model=${encodeURIComponent(apiModel)}`;
+      const res2 = await fetch(url, { signal: controller2.signal });
+      clearTimeout(timeout2);
+
+      if (!res2.ok) throw new Error('Pollinations API error');
+      const replyText = await res2.text();
+      if (!replyText) throw new Error('Empty response');
+      return replyText;
     }
 
     function sendMessage() {
@@ -712,11 +1044,40 @@
 
       const assistantMsg = document.createElement('div');
       assistantMsg.className = 'message assistant loading';
-      assistantMsg.innerHTML = `<div class="bubble">正在思考... <span class="wait-timer">0s</span></div>`;
+      assistantMsg.innerHTML = currentApiModel
+        ? `<div class="bubble">正在排队...</div>`
+        : `<div class="bubble">正在思考... <span class="wait-timer">0s</span></div>`;
       chatContainer.appendChild(assistantMsg);
       activeAssistantMsg = assistantMsg;
       scrollToBottom();
 
+      // 1. Pollinations
+      if (currentApiModel) {
+        fetchPollinationsReply(text, currentApiModel, assistantMsg)
+          .then(reply => {
+            if (!isGenerating || !activeAssistantMsg) return;
+            activeAbortController = null;
+
+            assistantMsg.classList.remove('loading');
+            const formatted = escapeHtml(reply)
+              .split(/\n+/)
+              .map(line => `<p>${line}</p>`)
+              .join('');
+            assistantMsg.innerHTML = `<div class="bubble">${formatted}</div>`;
+            activeAssistantMsg = null;
+            setGeneratingState(false);
+            scrollToBottom();
+          })
+          .catch(err => {
+            if (!isGenerating || !activeAssistantMsg) return;
+            activeAbortController = null;
+            if (err && err.name === 'AbortError') return;
+            renderError(assistantMsg, err);
+          });
+        return;
+      }
+
+      // 启动普通计时器（供 Worker 和 Piil 假等待使用）
       const timerEl = assistantMsg.querySelector('.wait-timer');
       let elapsed = 0;
       waitIntervalId = setInterval(() => {
@@ -724,28 +1085,43 @@
         if (timerEl) timerEl.textContent = `${elapsed}s`;
       }, 1000);
 
+      // 2. 真实模型：Cloudflare Worker（DeepSeek 等）
+      if (currentWorkerModel) {
+        fetchWorkerReply(text, currentWorkerModel, assistantMsg)
+          .then(reply => {
+            if (!isGenerating || !activeAssistantMsg) return;
+            clearInterval(waitIntervalId);
+            waitIntervalId = null;
+            activeAbortController = null;
+
+            assistantMsg.classList.remove('loading');
+            const formatted = escapeHtml(reply)
+              .split(/\n+/)
+              .map(line => `<p>${line}</p>`)
+              .join('');
+            assistantMsg.innerHTML = `<div class="bubble">${formatted}</div>`;
+            activeAssistantMsg = null;
+            setGeneratingState(false);
+            scrollToBottom();
+          })
+          .catch(err => {
+            if (!isGenerating || !activeAssistantMsg) return;
+            clearInterval(waitIntervalId);
+            waitIntervalId = null;
+            activeAbortController = null;
+            if (err && err.name === 'AbortError') return;
+            renderError(assistantMsg, err);
+          });
+        return;
+      }
+
+      // 3. Piil 占位模型：7~30 秒假等待 + 随机错误
       const delay = 7000 + Math.floor(Math.random() * 23001);
       waitTimeoutId = setTimeout(() => {
         clearInterval(waitIntervalId);
         waitIntervalId = null;
         waitTimeoutId = null;
-
-        const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
-        assistantMsg.classList.remove('loading');
-        assistantMsg.classList.add('error');
-        assistantMsg.innerHTML = `
-          <div class="bubble">
-            <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-            <span>${randomError}</span>
-          </div>
-        `;
-        activeAssistantMsg = null;
-        setGeneratingState(false);
-        scrollToBottom();
+        renderError(assistantMsg);
       }, delay);
     }
 
