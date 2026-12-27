@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Piil</title>
+  <script>
+    // 运行环境判定（<head> 中尽早执行，避免首屏闪烁）：
+    //   - 桌面客户端：preload 暴露 window.piilDesktop.isDesktopClient
+    //   - Android 客户端：注入的 PiilNative 桥
+    // 客户端内：隐藏「下载客户端」、加载并启用 Agent 模式；网页端：保留「下载客户端」，只有对话模式。
+    (function () {
+      var isDesktopClient = !!(window.piilDesktop && window.piilDesktop.isDesktopClient);
+      var isAndroidClient = typeof window.PiilNative !== 'undefined' && window.PiilNative !== null;
+      window.__piilInClient = isDesktopClient || isAndroidClient;
+      if (window.__piilInClient) document.documentElement.classList.add('in-client');
+    })();
+  </script>
   <link rel="canonical" href="https://www.pinkoc.top/Piil/chat.html" />
   <style>
     :root {
@@ -187,8 +199,15 @@
       color: var(--pill-active-text);
     }
 
-    /* 客户端内（桌面 piilDesktop / Android PiilNative）不显示「下载客户端」：客户端直接打开的就是聊天页 */
+    /* 客户端内（桌面 piilDesktop / Android PiilNative）不显示「下载客户端」：客户端直接打开的就是聊天页。
+       html.in-client 由 <head> 脚本在首屏前加上，避免按钮闪一下再消失。 */
+    html.in-client .download-client-link,
     body.in-client .download-client-link {
+      display: none;
+    }
+
+    /* Agent 模式仅桌面 / Android 客户端启用：网页端不显示切换入口（也不加载 agent-mode.js） */
+    html:not(.in-client) .agent-toggle {
       display: none;
     }
 
@@ -579,7 +598,7 @@
 </head>
 <body>
 
-  <!-- 顶部导航栏：下载客户端（左上角）+ Agent 模式 + 主题切换 + 返回主站 + API 服务入口 -->
+  <!-- 顶部导航栏：下载客户端（左上角，仅网页端）+ Agent 模式（仅客户端）+ 主题切换 + 返回主站 + API 服务入口 -->
   <div class="top-bar">
     <a class="api-link download-client-link" href="https://www.pinkoc.top/Piil/#download" target="_blank" rel="noopener noreferrer" title="前往官网下载 Piil 客户端">
       <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -726,11 +745,14 @@
   </div>
 
   <script>
-    // 客户端内置页面标记：在桌面客户端（preload 暴露 piilDesktop）或 Android 客户端（PiilNative 桥）中隐藏「下载客户端」按钮
+    // 同步 <head> 中的运行环境判定：客户端给 body 也加上 in-client；网页端移除 Agent 入口按钮
     (function () {
-      const inDesktopClient = !!(window.piilDesktop && window.piilDesktop.isDesktopClient);
-      const inAndroidClient = typeof window.PiilNative !== 'undefined' && window.PiilNative !== null;
-      if (inDesktopClient || inAndroidClient) document.body.classList.add('in-client');
+      if (window.__piilInClient) {
+        document.body.classList.add('in-client');
+      } else {
+        var agentToggle = document.getElementById('agentToggle');
+        if (agentToggle && agentToggle.parentNode) agentToggle.parentNode.removeChild(agentToggle);
+      }
     })();
 
     const themeToggle = document.getElementById('themeToggle');
@@ -1234,7 +1256,16 @@
       }[m]));
     }
   </script>
-  <!-- Agent 模式（独立脚本：模型配置、工具流水线、Agent 循环、会话与审批；对话模式逻辑不受影响） -->
-  <script src="agent-mode.js"></script>
+  <!-- Agent 模式（独立脚本：模型配置、工具流水线、Agent 循环、会话与审批；对话模式逻辑不受影响）
+       仅在客户端加载：网页端不加载该脚本，也不暴露 window.PiilAgent -->
+  <script>
+    (function () {
+      if (!window.__piilInClient) return;
+      var script = document.createElement('script');
+      script.src = 'agent-mode.js';
+      script.async = false;
+      document.body.appendChild(script);
+    })();
+  </script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 {
-  "version_name": "Piil 1.4.1",
-  "version": "1.4.1",
-  "changelog": "1. 官网全新改版：全新的深色首页与模块化布局，下载区自动读取最新版本\n2. 站点结构调整：官网迁至 /Piil/，聊天页改为 /Piil/chat.html\n3. 聊天页左上角新增「下载客户端」入口，一键前往下载\n4. 客户端 1.4.1 适配新地址，Windows 安装包改由 GitHub Releases 分发",
-  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe",
-  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk",
+  "version_name": "Piil 1.4.2",
+  "version": "1.4.2",
+  "changelog": "1. Agent 模式调整为客户端专属（Windows / Android），网页端保持纯粹的对话体验\n2. 客户端内不再显示「下载客户端」入口，网页端保留该入口\n3. 修复 Windows 任务栏图标显示为空白的问题，任务栏与标题栏统一显示 Piil 图标\n4. 客户端版本 1.4.2，Windows 安装包继续通过 GitHub Releases 分发",
+  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.4.2/Piil-1.4.2-win-x64-setup.exe",
+  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.4.2-android.apk",
   "force_update": false
 }

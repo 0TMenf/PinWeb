@@ -3,3 +3,6 @@
 
 /Piil/index.html
   Cache-Control: no-cache
+
+/Piil/chat.html
+  Cache-Control: no-cache

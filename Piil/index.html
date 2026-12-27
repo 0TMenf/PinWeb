@@ -1742,11 +1742,11 @@
         <p class="hero-sub"><strong>由 Pinkoc 训练的 Piil 大模型</strong>。会深度推理、能联网搜索、可调用工具——说出你的问题，剩下的交给 Piil。</p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary" id="heroWin" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-primary" id="heroWin" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.4.2/Piil-1.4.2-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
             <span>立即下载 Windows</span>
-            <span class="btn-badge" id="heroVersion">v1.4.1</span>
+            <span class="btn-badge" id="heroVersion">v1.4.2</span>
           </a>
-          <a class="btn btn-outline" id="heroAndroid" href="https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-outline" id="heroAndroid" href="https://www.pinkoc.top/Piil/download/Piil-1.4.2-android.apk" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -2105,7 +2105,7 @@
           <div class="download-group">
             <p class="group-label">客户端</p>
             <div class="tile-row">
-              <a class="dl-tile" id="winDownload" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
+              <a class="dl-tile" id="winDownload" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.4.2/Piil-1.4.2-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
                 <span class="dl-tile-icon">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M3 5.5 10.5 4.5v7H3v-6zM11.5 4.4 21 3v8.5h-9.5V4.4zM3 12.5h7.5v7L3 18.5v-6zM11.5 12.5H21V21l-9.5-1.3v-7.2z"></path>
@@ -2117,7 +2117,7 @@
                 </span>
               </a>
 
-              <a class="dl-tile" id="androidDownload" href="https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk" target="_blank" rel="noopener noreferrer">
+              <a class="dl-tile" id="androidDownload" href="https://www.pinkoc.top/Piil/download/Piil-1.4.2-android.apk" target="_blank" rel="noopener noreferrer">
                 <span class="dl-tile-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="6" y="2" width="12" height="20" rx="2"></rect>
@@ -2171,7 +2171,7 @@
               <img src="https://www.pinkoc.top/logo.png" alt="Piil" width="48" height="48" referrerpolicy="no-referrer" />
               <div class="release-meta">
                 <span class="release-label">最新版本</span>
-                <span class="release-version" id="latestVersion">Piil 1.4.1</span>
+                <span class="release-version" id="latestVersion">Piil 1.4.2</span>
               </div>
             </div>
             <span class="status-pill" id="updateStatus" role="status" aria-live="polite">
@@ -2183,10 +2183,10 @@
           <div class="changelog">
             <span class="changelog-title">更新日志</span>
             <div class="changelog-list" id="changelogList">
-              <div class="changelog-line"><span class="changelog-index">1.</span><span>官网全新改版：全新的深色首页与模块化布局，下载区自动读取最新版本</span></div>
-              <div class="changelog-line"><span class="changelog-index">2.</span><span>站点结构调整：官网迁至 /Piil/，聊天页改为 /Piil/chat.html</span></div>
-              <div class="changelog-line"><span class="changelog-index">3.</span><span>聊天页左上角新增「下载客户端」入口，一键前往下载</span></div>
-              <div class="changelog-line"><span class="changelog-index">4.</span><span>客户端 1.4.1 适配新地址，Windows 安装包改由 GitHub Releases 分发</span></div>
+              <div class="changelog-line"><span class="changelog-index">1.</span><span>Agent 模式调整为客户端专属（Windows / Android），网页端保持纯粹的对话体验</span></div>
+              <div class="changelog-line"><span class="changelog-index">2.</span><span>客户端内不再显示「下载客户端」入口，网页端保留该入口</span></div>
+              <div class="changelog-line"><span class="changelog-index">3.</span><span>修复 Windows 任务栏图标显示为空白的问题，任务栏与标题栏统一显示 Piil 图标</span></div>
+              <div class="changelog-line"><span class="changelog-index">4.</span><span>客户端版本 1.4.2，Windows 安装包继续通过 GitHub Releases 分发</span></div>
             </div>
           </div>
 
@@ -2276,16 +2276,16 @@
 
       // 静态占位（读取 checkupdate.json 失败时使用）
       var FALLBACK = {
-        version: '1.4.1',
-        versionName: 'Piil 1.4.1',
+        version: '1.4.2',
+        versionName: 'Piil 1.4.2',
         changelog: [
-          '官网全新改版：全新的深色首页与模块化布局，下载区自动读取最新版本',
-          '站点结构调整：官网迁至 /Piil/，聊天页改为 /Piil/chat.html',
-          '聊天页左上角新增「下载客户端」入口，一键前往下载',
-          '客户端 1.4.1 适配新地址，Windows 安装包改由 GitHub Releases 分发'
+          'Agent 模式调整为客户端专属（Windows / Android），网页端保持纯粹的对话体验',
+          '客户端内不再显示「下载客户端」入口，网页端保留该入口',
+          '修复 Windows 任务栏图标显示为空白的问题，任务栏与标题栏统一显示 Piil 图标',
+          '客户端版本 1.4.2，Windows 安装包继续通过 GitHub Releases 分发'
         ],
-        windows: 'https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe',
-        android: 'https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk'
+        windows: 'https://github.com/0TMenf/Piil-Client/releases/download/v1.4.2/Piil-1.4.2-win-x64-setup.exe',
+        android: 'https://www.pinkoc.top/Piil/download/Piil-1.4.2-android.apk'
       };
 
       var els = {

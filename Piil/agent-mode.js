@@ -3383,7 +3383,16 @@
   /* 10. 初始化与对外 API                                                   */
   /* ====================================================================== */
 
+  /** Agent 模式仅在桌面 / Android 客户端启用（网页端只有对话模式） */
+  function isClientEnvironment() {
+    if (window.__piilInClient === true) return true;
+    if (window.piilDesktop && window.piilDesktop.isDesktopClient) return true;
+    if (typeof window.PiilNative !== 'undefined' && window.PiilNative !== null) return true;
+    return false;
+  }
+
   function initAgentMode() {
+    if (!isClientEnvironment()) return;
     if (!mountAgentUI()) {
       console.warn('[PiilAgent] 未找到 #agentToggle，Agent 模式未初始化');
       return;
