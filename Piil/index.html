@@ -3,1203 +3,2445 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Piil</title>
-  <link rel="canonical" href="https://www.pinkoc.top/Piil/index.html" />
+  <title>Piil — 由 Pinkoc 训练的 Piil 大模型</title>
+  <meta name="description" content="Piil 是由 Pinkoc 训练的 Piil 大模型对话助手：会深度推理、能联网搜索、可调用工具。提供 Windows 客户端、Android 客户端与网页在线版，内置 Agent 模式、六档推理与 API 服务。" />
+  <link rel="canonical" href="https://www.pinkoc.top/Piil/" />
+  <link rel="icon" type="image/png" href="https://www.pinkoc.top/logo.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Piil — 由 Pinkoc 训练的 Piil 大模型" />
+  <meta property="og:description" content="会深度推理、能联网搜索、可调用工具的对话助手。Windows / Android / 网页版三端可用。" />
+  <meta property="og:url" content="https://www.pinkoc.top/Piil/" />
+  <meta property="og:image" content="https://www.pinkoc.top/logo.png" />
   <style>
+    /* ============================================================================
+       Piil 官网（/Piil/）— 深色主题 · 新版式
+       配色：背景 #181818 · 卡片 #242424 / #2b2b2b · 边框 #3d3d3d
+             主文字 #f0f0f0 · 辅助文字 #9a9a9a · 强调色 #8ec5ff
+       间距：padding / margin / gap / 定位偏移 仅使用 0 / 1 / 2 / 4 / 8 / 16 / 24 / 32 px
+       图标：https://www.pinkoc.top/logo.png + 内联 SVG；不使用任何 Base64 图片
+       ============================================================================ */
+
     :root {
       color-scheme: dark;
-      --bg-body: #181818;
-      --text-main: #f0f0f0;
+      --bg: #181818;
+      --bg-deep: #101010;
+      --panel: #202020;
+      --card: #242424;
+      --card-soft: #2b2b2b;
+      --border: #3d3d3d;
+      --border-soft: rgba(61, 61, 61, 0.55);
+      --text: #f0f0f0;
       --text-secondary: #cfcfcf;
-      --text-muted: #888888;
-      --text-placeholder: #7a7a7a;
-      --text-dim: #555555;
-      --surface-composer: #2b2b2b;
-      --border-composer: #3d3d3d;
-      --border-composer-focus: #4e4e4e;
-      --shadow-composer: 0 8px 24px rgba(0, 0, 0, 0.35);
-      --pill-bg: #2f2f2f;
-      --pill-border: #424242;
-      --pill-hover-bg: #383838;
-      --pill-hover-border: #525252;
-      --pill-active-bg: #26384a;
-      --pill-active-border: #3b638a;
-      --pill-active-text: #8ec5ff;
-      --model-btn-bg: #383838;
-      --model-btn-border: #4a4a4a;
-      --model-btn-hover-bg: #424242;
-      --model-btn-text: #f2f2f2;
-      --user-bubble-bg: #383838;
-      --user-bubble-text: #f0f0f0;
-      --send-bg: #2a2a2a;
-      --send-border: #3b3b3b;
-      --send-text: #777777;
-      --send-ready-bg: #e8e8e8;
-      --send-ready-border: #e8e8e8;
-      --send-ready-text: #141414;
-      --popup-bg: #333333;
-      --popup-border: #454545;
-      --popup-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
-      --popup-scroll-thumb: #555555;
-      --model-item-hover: #404040;
-      --model-item-selected: #424242;
-      --divider-color: #444444;
-      --select-bg: #262626;
-      --select-border: #484848;
-      --select-hover-bg: #2e2e2e;
-      --select-focus-border: #6b8cff;
-      --badge-bg: #2a3b52;
-      --badge-text: #8ec5ff;
-      --scrollbar-thumb: #333333;
-      --error-color: #ff6b6b;
-      --chevron-color: #aaaaaa;
-      --arrow-color: #9a9a9a;
-      --section-title: #8c8c8c;
-    }
-
-    html.light,
-    body.light {
-      color-scheme: light;
-      --bg-body: #f7f7f8;
-      --text-main: #18181b;
-      --text-secondary: #3f3f46;
-      --text-muted: #71717a;
-      --text-placeholder: #a1a1aa;
-      --text-dim: #a1a1aa;
-      --surface-composer: #ffffff;
-      --border-composer: #e4e4e7;
-      --border-composer-focus: #c4c4cc;
-      --shadow-composer: 0 8px 24px rgba(0, 0, 0, 0.08);
-      --pill-bg: #ffffff;
-      --pill-border: #e4e4e7;
-      --pill-hover-bg: #f4f4f5;
-      --pill-hover-border: #d4d4d8;
-      --pill-active-bg: #e0f2fe;
-      --pill-active-border: #7dd3fc;
-      --pill-active-text: #0369a1;
-      --model-btn-bg: #ffffff;
-      --model-btn-border: #d4d4d8;
-      --model-btn-hover-bg: #f4f4f5;
-      --model-btn-text: #18181b;
-      --user-bubble-bg: #e4e4e7;
-      --user-bubble-text: #18181b;
-      --send-bg: #e4e4e7;
-      --send-border: #d4d4d8;
-      --send-text: #71717a;
-      --send-ready-bg: #18181b;
-      --send-ready-border: #18181b;
-      --send-ready-text: #ffffff;
-      --popup-bg: #ffffff;
-      --popup-border: #e4e4e7;
-      --popup-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
-      --popup-scroll-thumb: #d4d4d8;
-      --model-item-hover: #f4f4f5;
-      --model-item-selected: #e4e4e7;
-      --divider-color: #e4e4e7;
-      --select-bg: #f4f4f5;
-      --select-border: #d4d4d8;
-      --select-hover-bg: #e4e4e7;
-      --select-focus-border: #3b82f6;
-      --badge-bg: #e0f2fe;
-      --badge-text: #0369a1;
-      --scrollbar-thumb: #d4d4d8;
-      --error-color: #dc2626;
-      --chevron-color: #71717a;
-      --arrow-color: #71717a;
-      --section-title: #71717a;
+      --text-muted: #9a9a9a;
+      --text-dim: #6f6f6f;
+      --accent: #8ec5ff;
+      --accent-strong: #b7dbff;
+      --accent-soft: #26384a;
+      --accent-border: #3b638a;
+      --accent-wash: rgba(142, 197, 255, 0.12);
+      --accent-line: rgba(142, 197, 255, 0.24);
+      --danger: #ff6b6b;
+      --radius-card: 24px;
+      --radius-inner: 16px;
+      --radius-tile: 16px;
+      --radius-pill: 24px;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      background-color: var(--bg-body);
-      color: var(--text-main);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      overflow: hidden;
-      transition: background-color 0.2s, color 0.2s;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    /* 顶部导航栏 */
-    .top-bar {
+    a {
+      color: inherit;
+    }
+
+    img {
+      display: block;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .container {
       width: 100%;
-      max-width: 768px;
-      padding: 16px 16px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 200;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
     }
 
-    .api-link {
-      text-decoration: none;
-      height: 32px;
-      padding: 0 8px;
-      border-radius: 16px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      color: var(--text-secondary);
-      font-size: 14px;
+    /* ------------------------------------------------------------------ */
+    /* 顶部导航（吸顶 + 毛玻璃）                                             */
+    /* ------------------------------------------------------------------ */
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(24, 24, 24, 0.72);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .nav.is-scrolled {
+      background: rgba(24, 24, 24, 0.9);
+      border-bottom-color: var(--border);
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 1120px;
+      height: 64px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
       display: inline-flex;
       align-items: center;
+      gap: 8px;
+      color: var(--text);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
       gap: 4px;
-      transition: all 0.15s;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
       white-space: nowrap;
-      cursor: pointer;
-      pointer-events: auto;
-      user-select: none;
-      outline: none;
+      transition: color 0.15s, background-color 0.15s;
     }
 
-    .api-link:hover {
-      background: var(--pill-hover-bg);
-      border-color: var(--pill-hover-border);
-      color: var(--text-main);
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--card);
     }
 
-    .api-link:active {
-      transform: scale(0.98);
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    .theme-icon {
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--text);
+      color: #181818;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.15s, background-color 0.15s;
+    }
+
+    .nav-cta:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .nav-cta svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .nav-text {
+      padding: 8px;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .nav-text:hover {
+      color: var(--text);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 通用组件                                                             */
+    /* ------------------------------------------------------------------ */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn svg {
       width: 16px;
       height: 16px;
       display: block;
       flex-shrink: 0;
     }
 
-    /* 聊天消息区域 */
-    .chat-container {
-      width: 100%;
-      max-width: 768px;
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 16px 16px;
+    .btn-primary {
+      background: var(--text);
+      color: #181818;
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--card-soft);
+      border-color: var(--accent-border);
+    }
+
+    .btn-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #14202b;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-wash);
+      border: 1px solid var(--accent-line);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .eyebrow em {
+      font-style: normal;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 1px;
+      opacity: 0.72;
+    }
+
+    .eyebrow-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .section {
+      position: relative;
+      padding: 32px 0;
+    }
+
+    .section-head {
       display: flex;
       flex-direction: column;
-      gap: 24px;
-      scroll-behavior: smooth;
+      gap: 16px;
+      margin-bottom: 32px;
     }
 
-    .chat-container::-webkit-scrollbar {
-      width: 4px;
-    }
-    .chat-container::-webkit-scrollbar-thumb {
-      background: var(--scrollbar-thumb);
-      border-radius: 2px;
-    }
-
-    .empty-hint {
-      margin: auto;
-      color: var(--text-dim);
-      font-size: 14px;
-      text-align: center;
-      user-select: none;
+    .section-head.split {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
     }
 
-    /* 用户消息：右侧圆角胶囊 */
-    .message.user {
-      align-self: flex-end;
-      max-width: 85%;
-      animation: fadeIn 0.2s ease;
+    .section-head.split > div {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .message.user .bubble {
-      background: var(--user-bubble-bg);
-      color: var(--user-bubble-text);
-      padding: 8px 16px;
-      border-radius: 24px;
-      font-size: 16px;
-      line-height: 1.5;
-      word-break: break-word;
+    .section-title {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -1px;
     }
 
-    /* 助手消息：左侧纯文本 */
-    .message.assistant {
-      align-self: flex-start;
-      width: 100%;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .message.assistant .bubble {
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      padding: 0;
+    .section-lead {
+      flex: 1;
+      max-width: 400px;
+      color: var(--text-muted);
       font-size: 16px;
       line-height: 1.8;
-      word-break: break-word;
     }
 
-    .message.assistant.loading .bubble {
+    /* ------------------------------------------------------------------ */
+    /* Hero                                                                 */
+    /* ------------------------------------------------------------------ */
+
+    .hero {
+      position: relative;
+      padding: 32px 0 0;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      width: 1040px;
+      height: 720px;
+      transform: translate(-50%, -24%);
+      background: radial-gradient(closest-side, rgba(142, 197, 255, 0.16), rgba(142, 197, 255, 0.05) 46%, rgba(142, 197, 255, 0) 72%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding-top: 32px;
+    }
+
+    .hero-title {
+      font-size: clamp(44px, 8vw, 88px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -1px;
+    }
+
+    .hero-title .accent {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      max-width: 640px;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 17px;
+      line-height: 1.8;
     }
 
-    .message.assistant.stopped .bubble {
+    .hero-sub strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px;
+      font-size: 14px;
       color: var(--text-muted);
-      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.15s;
     }
 
-    /* 错误提示纯文本 */
-    .message.assistant.error .bubble {
-      color: var(--error-color);
-      font-size: 16px;
-      line-height: 1.6;
+    .hero-link:hover {
+      color: var(--accent);
+    }
+
+    .hero-stage {
+      position: relative;
+      margin-top: 32px;
+      padding-bottom: 32px;
+    }
+
+    .mock-glow {
+      position: absolute;
+      left: 50%;
+      top: 32px;
+      width: 86%;
+      height: 78%;
+      transform: translateX(-50%);
+      background: radial-gradient(closest-side, rgba(142, 197, 255, 0.2), rgba(142, 197, 255, 0.05) 55%, rgba(142, 197, 255, 0) 78%);
+      filter: blur(32px);
+      pointer-events: none;
+    }
+
+    .mockup {
+      position: relative;
+      border-radius: var(--radius-card);
+      background: #1c1c1c;
+      border: 1px solid var(--border);
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .mock-bar {
       display: flex;
       align-items: center;
       gap: 8px;
+      padding: 8px 16px;
+      background: #202020;
+      border-bottom: 1px solid var(--border);
     }
 
-    .error-icon {
+    .mock-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
       flex-shrink: 0;
-      width: 16px;
-      height: 16px;
-      color: var(--error-color);
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .mock-dot.red { background: #ff5f57; }
+    .mock-dot.yellow { background: #febc2e; }
+    .mock-dot.green { background: #28c840; }
+
+    .mock-url {
+      margin: 0 auto;
+      padding: 2px 16px;
+      border-radius: var(--radius-pill);
+      background: #2a2a2a;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
     }
 
-    /* 底部输入区外层 */
-    .composer-wrapper {
-      width: 100%;
-      max-width: 768px;
-      padding: 0 16px 24px;
-      position: relative;
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 216px 1fr;
+      min-height: 424px;
     }
 
-    /* 主输入框 */
-    .composer {
-      background: var(--surface-composer);
-      border: 1px solid var(--border-composer);
-      border-radius: 24px;
-      padding: 16px 16px 8px;
+    .mock-side {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px;
+      background: #191919;
+      border-right: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .mock-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mock-brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+    }
+
+    .mock-new {
+      padding: 8px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .mock-label {
+      padding: 8px 8px 4px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+    }
+
+    .mock-item {
+      padding: 8px 16px;
+      border-radius: var(--radius-inner);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mock-item.is-active {
+      background: var(--card-soft);
+      color: var(--text);
+    }
+
+    .mock-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+      background: #1b1b1b;
+      text-align: left;
+    }
+
+    .mock-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mock-chip {
+      padding: 2px 8px;
+      border-radius: var(--radius-inner);
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mock-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mock-user {
+      align-self: flex-end;
+      max-width: 78%;
+      padding: 8px 16px;
+      border-radius: var(--radius-inner);
+      background: #383838;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .mock-ai {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: var(--shadow-composer);
-      transition: border-color 0.2s, background-color 0.2s;
+      font-size: 13px;
+      color: var(--text-secondary);
     }
 
-    .composer:focus-within {
-      border-color: var(--border-composer-focus);
+    .mock-ai-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 600;
     }
 
-    .composer textarea {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text-main);
-      font-size: 16px;
-      resize: none;
-      min-height: 24px;
-      max-height: 128px;
-      line-height: 1.5;
+    .mock-ai-head img {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
     }
 
-    .composer textarea::placeholder {
-      color: var(--text-placeholder);
+    .mock-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
     }
 
-    /* 输入框底部工具栏 */
-    .composer-footer {
+    .mock-tool .tool-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .mock-line {
+      height: 8px;
+      border-radius: 4px;
+      background: #2e2e2e;
+    }
+
+    .mock-line.w80 { width: 80%; }
+    .mock-line.w64 { width: 64%; }
+    .mock-line.w72 { width: 72%; }
+
+    .mock-composer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 8px 8px 16px;
+      border-radius: var(--radius-pill);
+      background: #262626;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    .mock-send {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #181818;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 模型与能力                                                           */
+    /* ------------------------------------------------------------------ */
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .model-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      border-radius: var(--radius-card);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+
+    .model-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+    }
+
+    .model-card.is-featured {
+      background: linear-gradient(180deg, rgba(142, 197, 255, 0.1) 0%, var(--card) 56%);
+      border-color: var(--accent-border);
+    }
+
+    .model-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .left-controls, .right-controls {
+    .model-card-logo {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
     }
 
-    .pill-btn {
-      height: 32px;
-      padding: 0 8px;
-      border-radius: 16px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      color: var(--text-secondary);
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: all 0.15s;
-      user-select: none;
+    .model-card-logo img {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+    }
+
+    .model-tag {
+      padding: 2px 8px;
+      border-radius: var(--radius-inner);
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
       white-space: nowrap;
     }
 
-    .pill-btn:hover {
-      background: var(--pill-hover-bg);
-      border-color: var(--pill-hover-border);
+    .model-card.is-featured .model-tag {
+      background: rgba(142, 197, 255, 0.16);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
-    .pill-btn.active {
-      background: var(--pill-active-bg);
-      border-color: var(--pill-active-border);
-      color: var(--pill-active-text);
+    .model-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.3;
     }
 
-    .model-btn {
-      background: var(--model-btn-bg);
-      border-color: var(--model-btn-border);
-      color: var(--model-btn-text);
-      padding: 0 8px;
-      font-weight: 500;
-    }
-
-    .model-btn:hover {
-      background: var(--model-btn-hover-bg);
-    }
-
-    .chevron {
-      width: 16px;
-      height: 16px;
-      color: var(--chevron-color);
-      transition: transform 0.2s;
-    }
-
-    .model-btn.open .chevron {
-      transform: rotate(180deg);
-    }
-
-    .send-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--send-bg);
-      border: 1px solid var(--send-border);
-      color: var(--send-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s;
-      flex-shrink: 0;
-    }
-
-    .send-btn.ready,
-    .send-btn.stop {
-      background: var(--send-ready-bg);
-      border-color: var(--send-ready-border);
-      color: var(--send-ready-text);
-    }
-
-    .send-btn:hover {
-      filter: brightness(1.1);
-    }
-
-    /* 弹出菜单（向上展开） */
-    .model-popup {
-      position: absolute;
-      bottom: calc(100% - 8px);
-      right: 160px;
-      width: 320px;
-      max-height: 384px;
-      overflow-y: auto;
-      background: var(--popup-bg);
-      border: 1px solid var(--popup-border);
-      border-radius: 16px;
-      padding: 8px;
-      box-shadow: var(--popup-shadow);
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 100;
-      animation: popUp 0.15s ease-out;
-    }
-
-    .model-popup::-webkit-scrollbar {
-      width: 4px;
-    }
-    .model-popup::-webkit-scrollbar-thumb {
-      background: var(--popup-scroll-thumb);
-      border-radius: 2px;
-    }
-
-    .model-popup.show {
-      display: flex;
-    }
-
-    @keyframes popUp {
-      from { opacity: 0; transform: translateY(8px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .popup-section-title {
-      font-size: 12px;
-      color: var(--section-title);
-      padding: 8px 8px 4px;
-      letter-spacing: 0.4px;
-    }
-
-    .model-item {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s;
+    .model-card p {
+      flex: 1;
+      color: var(--text-muted);
       font-size: 14px;
-      color: var(--text-main);
-      flex-shrink: 0;
+      line-height: 1.7;
     }
 
-    .model-item:hover {
-      background: var(--model-item-hover);
-    }
-
-    .model-item.selected {
-      background: var(--model-item-selected);
-    }
-
-    .model-item-left {
+    .model-chips {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
-    .piil-logo {
-      width: 16px;
-      height: 16px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      display: block;
+    .model-chips span {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      white-space: nowrap;
     }
 
-    .divider {
-      height: 1px;
-      background: var(--divider-color);
-      margin: 4px;
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .tab:hover {
+      color: var(--text);
+    }
+
+    .tab.is-active {
+      background: var(--text);
+      color: #181818;
+    }
+
+    .showcase {
+      border-radius: var(--radius-card);
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .showcase-panel {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+      padding: 32px;
+    }
+
+    .showcase-panel.is-active {
+      display: grid;
+    }
+
+    .showcase-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .showcase-kicker {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .showcase-copy h3 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .showcase-copy p {
+      max-width: 420px;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .showcase-visual {
+      display: flex;
+      justify-content: center;
+    }
+
+    .visual-card {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      border-radius: var(--radius-inner);
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .visual-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .visual-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .visual-sub {
+      padding: 2px 8px;
+      border-radius: var(--radius-inner);
+      background: var(--accent-wash);
+      border: 1px solid var(--accent-line);
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    .level-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .level-list li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .level-list li span {
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .level-list li.is-on {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .level-list li.is-on span {
+      color: var(--accent-strong);
+    }
+
+    .visual-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .visual-note strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .search-bar svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
       flex-shrink: 0;
     }
 
-    /* 推理程度下拉框 */
-    .reasoning-wrapper {
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-item {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 0 4px 4px;
+      padding: 8px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .result-title {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .result-meta .source-tag {
+      padding: 0 8px;
+      border-radius: 8px;
+      background: var(--accent-wash);
+      color: var(--accent);
+      font-size: 11px;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .step-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
       flex-shrink: 0;
     }
 
-    .select-box {
+    .step-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .step-name {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+
+    .step-desc {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .step-state {
+      padding: 2px 8px;
+      border-radius: var(--radius-inner);
+      background: var(--accent-wash);
+      color: var(--accent);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .step-state.is-wait {
+      background: var(--card-soft);
+      color: var(--text-muted);
+    }
+
+    .code-block {
+      padding: 16px;
+      border-radius: var(--radius-inner);
+      background: #141414;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.8;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .code-block .tok-key { color: var(--accent); }
+    .code-block .tok-str { color: #b5e8b0; }
+    .code-block .tok-dim { color: var(--text-dim); }
+
+    /* ------------------------------------------------------------------ */
+    /* 全平台（居中标题 + 放射线背景）                                        */
+    /* ------------------------------------------------------------------ */
+
+    .section-devices {
+      position: relative;
+      overflow: hidden;
+      padding: 32px 0;
+    }
+
+    .sunburst {
+      position: absolute;
+      left: 50%;
+      top: 36%;
+      width: 1600px;
+      height: 1600px;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(142, 197, 255, 0.06) 0deg 1deg, transparent 1deg 8deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 26%, transparent 58%);
+      mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 26%, transparent 58%);
+      pointer-events: none;
+    }
+
+    .devices-head {
       position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
+      gap: 16px;
+      text-align: center;
+      margin-bottom: 32px;
     }
 
-    .reasoning-select {
-      width: 100%;
-      appearance: none;
-      -webkit-appearance: none;
-      background: var(--select-bg);
-      border: 1px solid var(--select-border);
-      border-radius: 8px;
-      color: var(--text-main);
+    .devices-head .section-lead {
+      max-width: 560px;
+      flex: none;
+    }
+
+    .device-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .device-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 32px 24px;
+      border-radius: var(--radius-card);
+      background: rgba(36, 36, 36, 0.82);
+      border: 1px solid var(--border);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .device-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+    }
+
+    .device-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-inner);
+      display: grid;
+      place-items: center;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .device-icon svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .device-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .device-card p {
+      flex: 1;
+      color: var(--text-muted);
       font-size: 14px;
-      padding: 8px 32px 8px 8px;
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      line-height: 1.7;
     }
 
-    .reasoning-select:hover,
-    .reasoning-select:focus {
-      background: var(--select-hover-bg);
-      border-color: var(--select-focus-border);
+    .device-link {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
     }
 
-    .reasoning-select option {
-      background: var(--select-bg);
-      color: var(--text-main);
+    .device-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
 
-    .select-arrow {
+    /* ------------------------------------------------------------------ */
+    /* API 服务（网格底纹大面板）                                             */
+    /* ------------------------------------------------------------------ */
+
+    .panel-grid {
+      position: relative;
+      overflow: hidden;
+      padding: 32px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      background: radial-gradient(120% 120% at 50% 0%, rgba(142, 197, 255, 0.1) 0%, rgba(142, 197, 255, 0) 55%), var(--panel);
+    }
+
+    .panel-grid::before {
+      content: "";
       position: absolute;
-      right: 8px;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(142, 197, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(142, 197, 255, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
+      mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
       pointer-events: none;
-      width: 16px;
-      height: 16px;
-      color: var(--arrow-color);
     }
 
-    /* 推理小标签 */
-    .reasoning-badge {
-      font-size: 12px;
-      padding: 1px 4px;
+    .panel-grid > * {
+      position: relative;
+    }
+
+    .api-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .info-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      border-radius: var(--radius-inner);
+      background: rgba(24, 24, 24, 0.72);
+      border: 1px solid var(--border);
+    }
+
+    .info-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-inner);
+      display: grid;
+      place-items: center;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .info-icon svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .info-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .info-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .info-card code {
+      padding: 2px 4px;
       border-radius: 4px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      margin-left: 4px;
-      font-weight: 400;
+      background: var(--card-soft);
+      color: var(--accent-strong);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .api-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 下载                                                                 */
+    /* ------------------------------------------------------------------ */
+
+    .download-head {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .download-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    .group-label {
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tile-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .dl-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 144px;
+      padding: 24px;
+      border-radius: var(--radius-tile);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+    }
+
+    .dl-tile:hover {
+      transform: translateY(-2px);
+      background: var(--card-soft);
+      border-color: var(--accent-border);
+    }
+
+    .dl-tile-icon {
+      width: 32px;
+      height: 32px;
+      color: var(--text);
+    }
+
+    .dl-tile-icon svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .dl-tile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dl-tile-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .dl-tile-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .release-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      border-radius: var(--radius-card);
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .release-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .release-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .release-brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-inner);
+    }
+
+    .release-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .release-label {
+      color: var(--text-muted);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .release-version {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-ok {
+      background: var(--accent-wash);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .status-pill.is-ok .status-dot {
+      background: var(--accent);
+    }
+
+    .status-pill.is-error {
+      background: rgba(255, 107, 107, 0.1);
+      border-color: rgba(255, 107, 107, 0.4);
+      color: var(--danger);
+    }
+
+    .status-pill.is-error .status-dot {
+      background: var(--danger);
+    }
+
+    .changelog {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .changelog-title {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .changelog-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 32px;
+    }
+
+    .changelog-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .changelog-index {
+      flex-shrink: 0;
+      min-width: 16px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .update-note {
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 页脚                                                                 */
+    /* ------------------------------------------------------------------ */
+
+    .footer {
+      position: relative;
+      margin-top: 32px;
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 32px;
+      padding-top: 32px;
+      padding-bottom: 32px;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 360px;
+    }
+
+    .footer-brand p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .footer-cols {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 112px;
+    }
+
+    .footer-col-title {
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .footer-col a {
+      color: var(--text-muted);
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .footer-col a:hover {
+      color: var(--text);
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 16px;
+      padding-bottom: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    .footer-watermark {
+      padding: 0 16px;
+      color: transparent;
+      font-size: clamp(96px, 20vw, 264px);
+      font-weight: 800;
+      line-height: 0.74;
+      letter-spacing: 8px;
+      text-align: center;
+      -webkit-text-stroke: 1px rgba(240, 240, 240, 0.08);
+      user-select: none;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 响应式                                                               */
+    /* ------------------------------------------------------------------ */
+
+    @media (max-width: 960px) {
+      .section-head.split {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .section-lead {
+        max-width: none;
+      }
+
+      .model-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .showcase-panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .device-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .download-groups {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .footer-top {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav-inner {
+        padding: 0 16px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero-cta .btn {
+        flex: 1 1 auto;
+      }
+
+      .mockup-body {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+      }
+
+      .mock-side {
+        display: none;
+      }
+
+      .showcase-panel {
+        padding: 24px 16px;
+        gap: 24px;
+      }
+
+      .showcase-panel.is-active {
+        display: grid;
+      }
+
+      .panel-grid {
+        padding: 24px 16px;
+      }
+
+      .api-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .changelog-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .model-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .tile-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .dl-tile {
+        min-height: 0;
+      }
+
+      .release-card {
+        padding: 16px;
+      }
+
+      .footer-cols {
+        gap: 24px;
+      }
     }
   </style>
-  <!-- Agent 模式样式（独立文件，不修改对话模式原有样式） -->
-  <link rel="stylesheet" href="agent-mode.css" />
 </head>
-<body>
+<body id="top">
 
-  <!-- 顶部导航栏：主题切换 + 返回主站 + API 服务入口 -->
-  <div class="top-bar">
-    <button class="api-link agent-toggle" id="agentToggle" type="button" aria-pressed="false" title="切换到 Agent 模式">Agent 模式</button>
-    <button class="api-link" id="themeToggle" type="button" onclick="window.togglePiilTheme && window.togglePiilTheme()">
-      <svg class="theme-icon" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"></circle>
-        <line x1="12" y1="1" x2="12" y2="3"></line>
-        <line x1="12" y1="21" x2="12" y2="23"></line>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line x1="1" y1="12" x2="3" y2="12"></line>
-        <line x1="21" y1="12" x2="23" y2="12"></line>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-      </svg>
-      <span id="themeText">浅色模式</span>
-    </button>
-    <a class="api-link" href="https://www.pinkoc.top" target="_blank" rel="noopener noreferrer">
-      <span>返回主站</span>
-    </a>
-    <a class="api-link" href="api-service.html">
-      <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
-      <span>API 服务</span>
-    </a>
-  </div>
+  <!-- ==================== 顶部导航 ==================== -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Piil 首页">
+        <img src="https://www.pinkoc.top/logo.png" alt="Piil" width="32" height="32" referrerpolicy="no-referrer" />
+        <span class="brand-name">Piil</span>
+      </a>
 
-  <!-- 聊天记录区 -->
-  <div class="chat-container" id="chatContainer">
-    <div class="empty-hint" id="emptyHint">开始与 Piil 模型对话</div>
-  </div>
+      <nav class="nav-links" aria-label="页面导航">
+        <a class="nav-link" href="#top">首页</a>
+        <a class="nav-link" href="#models">模型能力</a>
+        <a class="nav-link" href="#devices">全平台</a>
+        <a class="nav-link" href="#api">API 服务</a>
+        <a class="nav-link" href="#download">下载</a>
+      </nav>
 
-  <!-- 底部输入框与模型选择弹窗 -->
-  <div class="composer-wrapper">
-    <!-- 模型与推理程度选择菜单 -->
-    <div class="model-popup" id="modelPopup">
-      <div class="popup-section-title">选择模型</div>
-      <div class="model-item selected" data-model="Piil 1.0 Flash" data-worker-model="piil-1.0-flash">
-        <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
-          <span>Piil 1.0 Flash</span>
-        </div>
-      </div>
-
-      <div class="model-item" data-model="Piil 1.0" data-worker-model="piil-1.0">
-        <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
-          <span>Piil 1.0</span>
-        </div>
-      </div>
-
-      <div class="model-item" data-model="DeepSeek V4.1-Flash 1214" data-worker-model="DeepSeek-V4.1-Flash">
-        <div class="model-item-left">
-          <img class="piil-logo" src="https://s1.aigei.com/src/img/png/d1/d1b855af306e46238c218f6749298162.png?e=2051020800&token=P7S2Xpzfz11vAkASLTkfHN7Fw-oOZBecqeJaxypL:fQtkQmKT_rKUYMGi6GCi4zyDweI=" alt="DeepSeek" referrerpolicy="no-referrer" />
-          <span>DeepSeek V4.1-Flash 1214</span>
-        </div>
-      </div>
-
-      <!-- Pollinations 模型 -->
-      <div class="model-item" data-model="Pollinations OpenAI" data-api-model="openai">
-        <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations OpenAI" referrerpolicy="no-referrer" />
-          <span>Pollinations OpenAI</span>
-        </div>
-      </div>
-
-      <div class="model-item" data-model="Pollinations Mistral" data-api-model="mistral">
-        <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations Mistral" referrerpolicy="no-referrer" />
-          <span>Pollinations Mistral</span>
-        </div>
-      </div>
-
-      <div class="model-item" data-model="Pollinations Llama" data-api-model="llama">
-        <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations Llama" referrerpolicy="no-referrer" />
-          <span>Pollinations Llama</span>
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <!-- 推理程度下拉框 -->
-      <div class="reasoning-wrapper">
-        <label class="popup-section-title" for="reasoningSelect">推理程度</label>
-        <div class="select-box">
-          <select id="reasoningSelect" class="reasoning-select">
-            <option value="Off">Off</option>
-            <option value="Low">Low</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="High">High</option>
-            <option value="Max">Max</option>
-            <option value="Ultra">Ultra</option>
-          </select>
-          <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
+      <div class="nav-actions">
+        <a class="nav-cta" href="#download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
+          <span>下载</span>
+        </a>
+        <a class="nav-text" href="https://www.pinkoc.top/Piil/chat.html">在线体验</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== Hero ==================== -->
+    <section class="hero" id="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <h1 class="hero-title">Piil <span class="accent">我帮你</span></h1>
+        <p class="hero-sub"><strong>由 Pinkoc 训练的 Piil 大模型</strong>。会深度推理、能联网搜索、可调用工具——说出你的问题，剩下的交给 Piil。</p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" id="heroWin" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
+            <span>立即下载 Windows</span>
+            <span class="btn-badge" id="heroVersion">v1.4.1</span>
+          </a>
+          <a class="btn btn-outline" id="heroAndroid" href="https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>立即下载 Android</span>
+          </a>
+        </div>
+
+        <a class="hero-link" href="https://www.pinkoc.top/Piil/chat.html">在线使用 Piil <span aria-hidden="true">→</span></a>
+      </div>
+
+      <!-- 应用窗口预览（纯 HTML/CSS 绘制，无位图） -->
+      <div class="hero-stage container">
+        <div class="mock-glow" aria-hidden="true"></div>
+        <div class="mockup" role="img" aria-label="Piil Chat 界面预览：左侧模型列表，右侧对话区">
+          <div class="mock-bar">
+            <span class="mock-dot red"></span>
+            <span class="mock-dot yellow"></span>
+            <span class="mock-dot green"></span>
+            <span class="mock-url">www.pinkoc.top/Piil/chat.html</span>
+          </div>
+          <div class="mockup-body">
+            <aside class="mock-side">
+              <div class="mock-brand">
+                <img src="https://www.pinkoc.top/logo.png" alt="" width="24" height="24" referrerpolicy="no-referrer" />
+                <span>Piil</span>
+              </div>
+              <div class="mock-new">+ 新对话</div>
+              <div class="mock-label">模型</div>
+              <div class="mock-item is-active">Piil 1.0 Flash</div>
+              <div class="mock-item">Piil 1.0</div>
+              <div class="mock-item">DeepSeek V4.1-Flash</div>
+              <div class="mock-item">Pollinations</div>
+              <div class="mock-label">模式</div>
+              <div class="mock-item">Agent 模式</div>
+            </aside>
+            <div class="mock-main">
+              <div class="mock-top">
+                <span class="mock-chip">Piil 1.0 Flash</span>
+                <span class="mock-chip">推理 · Medium</span>
+                <span class="mock-chip">联网搜索</span>
+              </div>
+              <div class="mock-chat">
+                <div class="mock-user">帮我把这份资料整理成复习提纲，顺便查一下最新的考点。</div>
+                <div class="mock-ai">
+                  <div class="mock-ai-head">
+                    <img src="https://www.pinkoc.top/logo.png" alt="" width="16" height="16" referrerpolicy="no-referrer" />
+                    <span>Piil</span>
+                  </div>
+                  <div class="mock-tool"><span class="tool-dot"></span><span>工具调用 · search_web · 已检索 5 条来源</span></div>
+                  <div class="mock-line w80"></div>
+                  <div class="mock-line w64"></div>
+                  <div class="mock-line w72"></div>
+                </div>
+              </div>
+              <div class="mock-composer">
+                <span>问问 Piil…</span>
+                <span class="mock-send">↑</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模型与能力 ==================== -->
+    <section class="section" id="models">
+      <div class="container">
+        <div class="section-head split">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-dot"></span>模型与能力 <em>MODELS &amp; CAPABILITIES</em></span>
+            <h2 class="section-title">不止会聊，<br />更会帮你把事办完</h2>
+          </div>
+          <p class="section-lead">从一句提问到一份完整结果：Piil 把深度推理、联网搜索与工具调用装进同一个对话框。多款模型、六档推理，随时切换到最合适的那一档。</p>
+        </div>
+
+        <div class="model-grid">
+          <article class="model-card is-featured">
+            <div class="model-card-top">
+              <span class="model-card-logo"><img src="https://www.pinkoc.top/logo.png" alt="" width="24" height="24" referrerpolicy="no-referrer" /><span>Piil</span></span>
+              <span class="model-tag">默认</span>
+            </div>
+            <h3>Piil 1.0 Flash</h3>
+            <p>轻快响应，日常问答、改写与总结的首选，打开就能聊。</p>
+            <div class="model-chips"><span>日常对话</span><span>快速响应</span></div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-card-top">
+              <span class="model-card-logo"><img src="https://www.pinkoc.top/logo.png" alt="" width="24" height="24" referrerpolicy="no-referrer" /><span>Piil</span></span>
+              <span class="model-tag">进阶</span>
+            </div>
+            <h3>Piil 1.0</h3>
+            <p>更强的理解与推理，适合长文、分析与需要认真想一想的复杂问题。</p>
+            <div class="model-chips"><span>深度思考</span><span>长文本</span></div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-card-top">
+              <span class="model-card-logo"><img src="https://www.pinkoc.top/logo.png" alt="" width="24" height="24" referrerpolicy="no-referrer" /><span>Piil</span></span>
+              <span class="model-tag">推理</span>
+            </div>
+            <h3>DeepSeek V4.1-Flash 1214</h3>
+            <p>高难度推理与代码任务，支持 Low / High / Max 多档思考深度。</p>
+            <div class="model-chips"><span>代码</span><span>复杂推理</span></div>
+          </article>
+
+          <article class="model-card">
+            <div class="model-card-top">
+              <span class="model-card-logo"><img src="https://www.pinkoc.top/logo.png" alt="" width="24" height="24" referrerpolicy="no-referrer" /><span>Pollinations</span></span>
+              <span class="model-tag">多模型</span>
+            </div>
+            <h3>Pollinations 模型接入</h3>
+            <p>接入 Pollinations 的 OpenAI、Mistral、Llama 模型，更多风格任你选择。</p>
+            <div class="model-chips"><span>OpenAI</span><span>Mistral</span><span>Llama</span></div>
+          </article>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="能力演示">
+          <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="reasoning">推理程度</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="search">联网搜索</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="agent">Agent 模式</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="api">API 服务</button>
+        </div>
+
+        <div class="showcase">
+          <!-- 面板 1：推理程度 -->
+          <div class="showcase-panel is-active" data-panel="reasoning" role="tabpanel">
+            <div class="showcase-copy">
+              <p class="showcase-kicker">推理程度</p>
+              <h3>六档推理，<br />简单问题不绕路，<br />难题多想一步</h3>
+              <p>从 Off 到 Ultra 随时切换思考深度：闲聊秒回，难题慢想。你看到的是答案，看不到的是恰到好处的思考量。</p>
+            </div>
+            <div class="showcase-visual">
+              <div class="visual-card">
+                <div class="visual-head">
+                  <span class="visual-title">推理程度</span>
+                  <span class="visual-sub">当前：High</span>
+                </div>
+                <ul class="level-list">
+                  <li>Off<span>直答</span></li>
+                  <li>Low</li>
+                  <li>Medium</li>
+                  <li class="is-on">High<span>推荐</span></li>
+                  <li>Max</li>
+                  <li>Ultra</li>
+                </ul>
+                <div class="visual-note"><span>正在思考…</span><strong>已推理 3 步</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 面板 2：联网搜索 -->
+          <div class="showcase-panel" data-panel="search" role="tabpanel">
+            <div class="showcase-copy">
+              <p class="showcase-kicker">联网搜索</p>
+              <h3>需要新信息时，<br />先去网上找答案</h3>
+              <p>打开联网搜索，Piil 会检索公开网页并引用来源；配合 read_url 读取正文，把最新、最相关的内容带进回答。</p>
+            </div>
+            <div class="showcase-visual">
+              <div class="visual-card">
+                <div class="search-bar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span>2026 年值得关注的科技趋势</span>
+                </div>
+                <div class="result-list">
+                  <div class="result-item">
+                    <span class="result-title">年度科技趋势报告：十个关键词</span>
+                    <span class="result-meta"><span class="source-tag">来源 1</span><span>已读取正文 · 摘要生成</span></span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-title">行业观察：从概念到落地的这一年</span>
+                    <span class="result-meta"><span class="source-tag">来源 2</span><span>已读取正文 · 摘要生成</span></span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-title">专家访谈：明年最值得投入的方向</span>
+                    <span class="result-meta"><span class="source-tag">来源 3</span><span>已引用 · 3 处</span></span>
+                  </div>
+                </div>
+                <div class="visual-note"><span>联网搜索结果</span><strong>已引用 3 个来源</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 面板 3：Agent 模式 -->
+          <div class="showcase-panel" data-panel="agent" role="tabpanel">
+            <div class="showcase-copy">
+              <p class="showcase-kicker">Agent 模式</p>
+              <h3>把任务交给它，<br />自己规划、调用工具、<br />把结果交给你</h3>
+              <p>Agent 模式会拆解目标、按需调用搜索、网页读取、计算器、跨会话记忆等工具；敏感操作先询问，随时可停止。</p>
+            </div>
+            <div class="showcase-visual">
+              <div class="visual-card">
+                <div class="visual-head">
+                  <span class="visual-title">Agent 任务</span>
+                  <span class="visual-sub">步骤 3 / 3</span>
+                </div>
+                <div class="step-list">
+                  <div class="step-item">
+                    <span class="step-index">1</span>
+                    <span class="step-body"><span class="step-name">search_web</span><span class="step-desc">检索相关资料与数据</span></span>
+                    <span class="step-state">完成</span>
+                  </div>
+                  <div class="step-item">
+                    <span class="step-index">2</span>
+                    <span class="step-body"><span class="step-name">read_url</span><span class="step-desc">读取 3 篇关键页面正文</span></span>
+                    <span class="step-state">已允许</span>
+                  </div>
+                  <div class="step-item">
+                    <span class="step-index">3</span>
+                    <span class="step-body"><span class="step-name">save_memory</span><span class="step-desc">把结论写入跨会话记忆</span></span>
+                    <span class="step-state is-wait">待确认</span>
+                  </div>
+                </div>
+                <div class="visual-note"><span>需要外部访问时先确认</span><strong>本次允许 / 始终允许 / 拒绝</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 面板 4：API 服务 -->
+          <div class="showcase-panel" data-panel="api" role="tabpanel">
+            <div class="showcase-copy">
+              <p class="showcase-kicker">API 服务</p>
+              <h3>一个地址，<br />把 Piil 接进你的应用</h3>
+              <p>OpenAI 兼容的请求与响应格式：沿用现有 SDK，只要换一个 Base URL 与密钥，就能调用 Piil 与 DeepSeek 系列模型。</p>
+            </div>
+            <div class="showcase-visual">
+              <div class="visual-card">
+                <div class="visual-head">
+                  <span class="visual-title">POST /api/chat/completions</span>
+                  <span class="visual-sub">OpenAI 兼容</span>
+                </div>
+                <pre class="code-block"><span class="tok-dim">{
+  </span><span class="tok-key">"model"</span>: <span class="tok-str">"piil-1.0-flash"</span>,
+  <span class="tok-key">"messages"</span>: [
+    { <span class="tok-key">"role"</span>: <span class="tok-str">"user"</span>, <span class="tok-key">"content"</span>: <span class="tok-str">"你好，Piil"</span> }
+  ],
+  <span class="tok-key">"stream"</span>: <span class="tok-str">false</span>
+}<span class="tok-dim">
+  → choices[0].message.content</span></pre>
+                <div class="visual-note"><span>密钥只保存在服务端</span><strong>前端不暴露 Key</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 全平台 ==================== -->
+    <section class="section-devices" id="devices">
+      <div class="sunburst" aria-hidden="true"></div>
+      <div class="container">
+        <div class="devices-head">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>全平台 <em>EVERYWHERE</em></span>
+          <h2 class="section-title">一个 Piil，处处都在</h2>
+          <p class="section-lead">Windows 客户端、Android 客户端与网页版共用同一份在线体验：界面与模型实时更新，打开就能接着聊。</p>
+        </div>
+
+        <div class="device-row">
+          <article class="device-card">
+            <div class="device-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 5.5 10.5 4.5v7H3v-6zM11.5 4.4 21 3v8.5h-9.5V4.4zM3 12.5h7.5v7L3 18.5v-6zM11.5 12.5H21V21l-9.5-1.3v-7.2z"></path>
+              </svg>
+            </div>
+            <h3>Windows 客户端</h3>
+            <p>桌面端应用：启动自动检查更新、系统托盘、快捷键与本地文件读取工具。</p>
+            <a class="device-link" href="#download">获取 Windows 版 →</a>
+          </article>
+
+          <article class="device-card">
+            <div class="device-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+                <line x1="11" y1="18" x2="13" y2="18"></line>
+              </svg>
+            </div>
+            <h3>Android 客户端</h3>
+            <p>原生 Kotlin 外壳：返回键顺手、外链交给系统浏览器、原生更新提示。</p>
+            <a class="device-link" href="#download">获取 Android 版 →</a>
+          </article>
+
+          <article class="device-card">
+            <div class="device-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <h3>网页版</h3>
+            <p>无需安装，打开浏览器即可对话；与客户端同步获得最新界面与模型。</p>
+            <a class="device-link" href="https://www.pinkoc.top/Piil/chat.html">在线使用 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== API 服务 ==================== -->
+    <section class="section" id="api">
+      <div class="container">
+        <div class="panel-grid">
+          <div class="section-head split">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-dot"></span>开发者 <em>FOR DEVELOPERS</em></span>
+              <h2 class="section-title">API 服务</h2>
+            </div>
+            <p class="section-lead">把 Piil 的对话能力接入你的应用。一个地址、一把密钥，即可调用 Piil 与 DeepSeek 系列模型；详细的接入说明、请求示例与常见问题都在 API 服务页。</p>
+          </div>
+
+          <div class="api-cards">
+            <article class="info-card">
+              <div class="info-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <h3>OpenAI 兼容接口</h3>
+              <p>沿用 <code>POST /api/chat/completions</code> 的请求格式与 <code>choices[0].message.content</code> 响应结构，现有 SDK 改个地址就能用。</p>
+            </article>
+
+            <article class="info-card">
+              <div class="info-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+              <h3>密钥留在服务端</h3>
+              <p>网页端只访问同源代理，上游 API Key 仅存放在 Cloudflare Worker 的机密变量中——不下发前端，也不写进页面源码。</p>
+            </article>
+          </div>
+
+          <div class="api-actions">
+            <a class="btn btn-primary" href="https://www.pinkoc.top/Piil/api-service.html">前往 API 服务 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline" href="https://www.pinkoc.top/Piil/chat.html">在线体验</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 下载 ==================== -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="download-head">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>免费开始 · 常用如新 <em>GET STARTED</em></span>
+          <h2 class="section-title">立即下载 Piil</h2>
+        </div>
+
+        <div class="download-groups">
+          <div class="download-group">
+            <p class="group-label">客户端</p>
+            <div class="tile-row">
+              <a class="dl-tile" id="winDownload" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
+                <span class="dl-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 5.5 10.5 4.5v7H3v-6zM11.5 4.4 21 3v8.5h-9.5V4.4zM3 12.5h7.5v7L3 18.5v-6zM11.5 12.5H21V21l-9.5-1.3v-7.2z"></path>
+                  </svg>
+                </span>
+                <span class="dl-tile-meta">
+                  <span class="dl-tile-name">Windows</span>
+                  <span class="dl-tile-sub">x64 安装包 · 自动检查更新</span>
+                </span>
+              </a>
+
+              <a class="dl-tile" id="androidDownload" href="https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk" target="_blank" rel="noopener noreferrer">
+                <span class="dl-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+                    <line x1="11" y1="18" x2="13" y2="18"></line>
+                  </svg>
+                </span>
+                <span class="dl-tile-meta">
+                  <span class="dl-tile-name">Android</span>
+                  <span class="dl-tile-sub">APK 安装包 · 原生更新提示</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <div class="download-group">
+            <p class="group-label">在线与源码</p>
+            <div class="tile-row">
+              <a class="dl-tile" href="https://www.pinkoc.top/Piil/chat.html">
+                <span class="dl-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                </span>
+                <span class="dl-tile-meta">
+                  <span class="dl-tile-name">网页版</span>
+                  <span class="dl-tile-sub">无需安装 · 立即开始对话</span>
+                </span>
+              </a>
+
+              <a class="dl-tile" href="https://github.com/0TMenf/Piil-Client/releases" target="_blank" rel="noopener noreferrer">
+                <span class="dl-tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                  </svg>
+                </span>
+                <span class="dl-tile-meta">
+                  <span class="dl-tile-name">GitHub 仓库</span>
+                  <span class="dl-tile-sub">源代码 · 历史版本下载</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 版本信息：读取 checkupdate.json -->
+        <div class="release-card">
+          <div class="release-head">
+            <div class="release-brand">
+              <img src="https://www.pinkoc.top/logo.png" alt="Piil" width="48" height="48" referrerpolicy="no-referrer" />
+              <div class="release-meta">
+                <span class="release-label">最新版本</span>
+                <span class="release-version" id="latestVersion">Piil 1.4.1</span>
+              </div>
+            </div>
+            <span class="status-pill" id="updateStatus" role="status" aria-live="polite">
+              <span class="status-dot"></span>
+              <span id="updateStatusText">正在检查更新…</span>
+            </span>
+          </div>
+
+          <div class="changelog">
+            <span class="changelog-title">更新日志</span>
+            <div class="changelog-list" id="changelogList">
+              <div class="changelog-line"><span class="changelog-index">1.</span><span>官网全新改版：全新的深色首页与模块化布局，下载区自动读取最新版本</span></div>
+              <div class="changelog-line"><span class="changelog-index">2.</span><span>站点结构调整：官网迁至 /Piil/，聊天页改为 /Piil/chat.html</span></div>
+              <div class="changelog-line"><span class="changelog-index">3.</span><span>聊天页左上角新增「下载客户端」入口，一键前往下载</span></div>
+              <div class="changelog-line"><span class="changelog-index">4.</span><span>客户端 1.4.1 适配新地址，Windows 安装包改由 GitHub Releases 分发</span></div>
+            </div>
+          </div>
+
+          <p class="update-note" id="updateNote">正在从 https://www.pinkoc.top/Piil/checkupdate.json 读取最新版本与下载链接；若读取失败将使用内置的静态版本与链接。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 页脚 ==================== -->
+  <footer class="footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Piil 首页">
+          <img src="https://www.pinkoc.top/logo.png" alt="Piil" width="32" height="32" referrerpolicy="no-referrer" />
+          <span class="brand-name">Piil</span>
+        </a>
+        <p>Piil 是 Pinkoc 训练的大模型对话助手：会推理、能联网、可调用工具。从提问到交付，一站完成。</p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <span class="footer-col-title">产品</span>
+          <a href="#models">模型能力</a>
+          <a href="#devices">全平台</a>
+          <a href="#download">下载</a>
+          <a href="https://www.pinkoc.top/Piil/chat.html">在线体验</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">资源</span>
+          <a href="https://www.pinkoc.top/Piil/api-service.html">API 服务</a>
+          <a href="https://github.com/0TMenf/Piil-Client/releases" target="_blank" rel="noopener noreferrer">更新日志</a>
+          <a href="https://github.com/0TMenf/Piil-Client" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">关于</span>
+          <a href="https://www.pinkoc.top" target="_blank" rel="noopener noreferrer">返回主站</a>
+          <a href="https://www.pinkoc.top" target="_blank" rel="noopener noreferrer">Pinkoc</a>
         </div>
       </div>
     </div>
 
-    <!-- 输入框本体 -->
-    <div class="composer">
-      <textarea id="messageInput" rows="1" placeholder="请输入消息"></textarea>
-
-      <div class="composer-footer">
-        <!-- 左侧按钮（无加号） -->
-        <div class="left-controls">
-          <button class="pill-btn" id="searchBtn" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <span>联网搜索</span>
-          </button>
-        </div>
-
-        <!-- 右侧模型与发送/停止按钮 -->
-        <div class="right-controls">
-          <button class="pill-btn model-btn" id="modelBtn" type="button">
-            <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Piil" referrerpolicy="no-referrer" />
-            <span id="selectedModelText">Piil 1.0 Flash</span>
-            <span class="reasoning-badge" id="selectedReasoningBadge">Medium</span>
-            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-
-          <button class="send-btn" id="sendBtn" type="button" title="发送">
-            <svg id="sendIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="19" x2="12" y2="5"></line>
-              <polyline points="5 12 12 5 19 12"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
+    <div class="container footer-bottom">
+      <span>© Pinkoc · Piil</span>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="https://www.pinkoc.top" target="_blank" rel="noopener noreferrer">返回主站</a>
+        <a href="https://www.pinkoc.top/Piil/api-service.html">API 服务</a>
+        <a href="https://www.pinkoc.top/Piil/chat.html">在线聊天</a>
+      </nav>
     </div>
-  </div>
+
+    <div class="footer-watermark" aria-hidden="true">PIIL</div>
+  </footer>
 
   <script>
-    const themeToggle = document.getElementById('themeToggle');
-    const themeText = document.getElementById('themeText');
-    const themeIcon = document.getElementById('themeIcon');
-    const modelBtn = document.getElementById('modelBtn');
-    const modelPopup = document.getElementById('modelPopup');
-    const selectedModelText = document.getElementById('selectedModelText');
-    const selectedReasoningBadge = document.getElementById('selectedReasoningBadge');
-    const reasoningSelect = document.getElementById('reasoningSelect');
-    const selectedModelIcon = modelBtn.querySelector('img');
-    const defaultReasoningLevels = Array.from(reasoningSelect.options, option => option.value);
-    const searchBtn = document.getElementById('searchBtn');
-    const messageInput = document.getElementById('messageInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const sendIcon = document.getElementById('sendIcon');
-    const chatContainer = document.getElementById('chatContainer');
-    const emptyHint = document.getElementById('emptyHint');
+    (function () {
+      'use strict';
 
-    let currentModel = 'Piil 1.0 Flash';
-    let currentApiModel = null;
-    let currentWorkerModel = 'piil-1.0-flash';
-    let currentReasoning = 'Medium';
-
-    // 同源代理入口：POST /api/chat/completions（由 Pages Function 通过 Service Binding 内部转发给 Worker）
-    // 前端不持有任何 API Key，也不直连任何第三方模型服务（模型密钥只保存在 Worker 的 Secret 中）。
-    const WORKER_API_BASE = '/api';
-    const WORKER_REQUEST_TIMEOUT_MS = 60000;
-
-    window.PiilChatConfig = Object.freeze({
-      workerApiBase: WORKER_API_BASE,
-      workerModels: Object.freeze({
-        'Piil 1.0 Flash': 'piil-1.0-flash',
-        'Piil 1.0': 'piil-1.0',
-        'DeepSeek V4.1-Flash 1214': 'DeepSeek-V4.1-Flash'
-      })
-    });
-
-    let isGenerating = false;
-    let waitTimeoutId = null;
-    let waitIntervalId = null;
-    let activeAssistantMsg = null;
-    let activeAbortController = null;
-
-    // 安全的 localStorage 读写（兼容 file:// / WebView / 无痕模式）
-    function safeGetStorage(key) {
-      try {
-        return window.localStorage.getItem(key);
-      } catch (e) {
-        return null;
+      /* ---------------- 顶部导航：滚动后出现底边 ---------------- */
+      var navEl = document.getElementById('nav');
+      function onScroll() {
+        if (navEl) navEl.classList.toggle('is-scrolled', window.scrollY > 8);
       }
-    }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
 
-    function safeSetStorage(key, value) {
-      try {
-        window.localStorage.setItem(key, value);
-      } catch (e) {}
-    }
+      /* ---------------- 能力切换：胶囊 tabs ---------------- */
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('.showcase-panel'));
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var key = tab.getAttribute('data-tab');
+          tabs.forEach(function (item) {
+            var on = item === tab;
+            item.classList.toggle('is-active', on);
+            item.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          panels.forEach(function (panel) {
+            panel.classList.toggle('is-active', panel.getAttribute('data-panel') === key);
+          });
+        });
+      });
 
-    // 主题逻辑
-    const MOON_ICON = `
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-    `;
-    const SUN_ICON = `
-      <circle cx="12" cy="12" r="5"></circle>
-      <line x1="12" y1="1" x2="12" y2="3"></line>
-      <line x1="12" y1="21" x2="12" y2="23"></line>
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-      <line x1="1" y1="12" x2="3" y2="12"></line>
-      <line x1="21" y1="12" x2="23" y2="12"></line>
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-    `;
+      /* ---------------- 下载区：读取 checkupdate.json ---------------- */
+      var UPDATE_URL = 'https://www.pinkoc.top/Piil/checkupdate.json';
+      var UPDATE_TIMEOUT_MS = 5000;
 
-    function applyTheme(theme) {
-      const isLight = theme === 'light';
-      document.documentElement.classList.toggle('light', isLight);
-      document.body.classList.toggle('light', isLight);
+      // 静态占位（读取 checkupdate.json 失败时使用）
+      var FALLBACK = {
+        version: '1.4.1',
+        versionName: 'Piil 1.4.1',
+        changelog: [
+          '官网全新改版：全新的深色首页与模块化布局，下载区自动读取最新版本',
+          '站点结构调整：官网迁至 /Piil/，聊天页改为 /Piil/chat.html',
+          '聊天页左上角新增「下载客户端」入口，一键前往下载',
+          '客户端 1.4.1 适配新地址，Windows 安装包改由 GitHub Releases 分发'
+        ],
+        windows: 'https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe',
+        android: 'https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk'
+      };
 
-      if (isLight) {
-        themeText.textContent = '深色模式';
-        themeIcon.innerHTML = MOON_ICON;
-      } else {
-        themeText.textContent = '浅色模式';
-        themeIcon.innerHTML = SUN_ICON;
+      var els = {
+        heroVersion: document.getElementById('heroVersion'),
+        heroWin: document.getElementById('heroWin'),
+        heroAndroid: document.getElementById('heroAndroid'),
+        latestVersion: document.getElementById('latestVersion'),
+        updateStatus: document.getElementById('updateStatus'),
+        updateStatusText: document.getElementById('updateStatusText'),
+        changelogList: document.getElementById('changelogList'),
+        winDownload: document.getElementById('winDownload'),
+        androidDownload: document.getElementById('androidDownload'),
+        updateNote: document.getElementById('updateNote')
+      };
+
+      function isValidHttpUrl(value) {
+        if (typeof value !== 'string' || !value.trim()) return false;
+        try {
+          var parsed = new URL(value.trim());
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (err) {
+          return false;
+        }
       }
-    }
 
-    window.togglePiilTheme = function () {
-      const currentlyLight = document.body.classList.contains('light') || document.documentElement.classList.contains('light');
-      const nextTheme = currentlyLight ? 'dark' : 'light';
-      applyTheme(nextTheme);
-      safeSetStorage('piil-theme', nextTheme);
-    };
-
-    const savedTheme = safeGetStorage('piil-theme') || 'dark';
-    applyTheme(savedTheme);
-
-    // 顶部按钮已通过 onclick 调用 window.togglePiilTheme()，此处不再重复绑定 click，避免一次点击切换两次。
-
-    const SEND_ICON_SVG = `
-      <line x1="12" y1="19" x2="12" y2="5"></line>
-      <polyline points="5 12 12 5 19 12"></polyline>
-    `;
-
-    const STOP_ICON_SVG = `
-      <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect>
-    `;
-
-    modelBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = modelPopup.classList.toggle('show');
-      modelBtn.classList.toggle('open', isOpen);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!modelPopup.contains(e.target) && !modelBtn.contains(e.target)) {
-        modelPopup.classList.remove('show');
-        modelBtn.classList.remove('open');
+      function setStatus(type, text) {
+        if (!els.updateStatus) return;
+        els.updateStatus.classList.remove('is-ok', 'is-error');
+        if (type === 'ok') els.updateStatus.classList.add('is-ok');
+        if (type === 'error') els.updateStatus.classList.add('is-error');
+        if (els.updateStatusText) els.updateStatusText.textContent = text;
       }
-    });
 
-    reasoningSelect.addEventListener('click', (e) => {
-      e.stopPropagation();
-    });
+      function setDownloadLinks(windowsUrl, androidUrl) {
+        var win = isValidHttpUrl(windowsUrl) ? windowsUrl.trim() : FALLBACK.windows;
+        var apk = isValidHttpUrl(androidUrl) ? androidUrl.trim() : FALLBACK.android;
+        if (els.winDownload) els.winDownload.setAttribute('href', win);
+        if (els.heroWin) els.heroWin.setAttribute('href', win);
+        if (els.androidDownload) els.androidDownload.setAttribute('href', apk);
+        if (els.heroAndroid) els.heroAndroid.setAttribute('href', apk);
+      }
 
-    document.querySelectorAll('.model-item').forEach(item => {
-      item.addEventListener('click', () => {
-        document.querySelectorAll('.model-item').forEach(el => el.classList.remove('selected'));
-        item.classList.add('selected');
-        currentModel = item.dataset.model;
-        currentApiModel = item.dataset.apiModel || null;
-        currentWorkerModel = item.dataset.workerModel || null;
-        selectedModelText.textContent = currentModel;
+      function splitChangelogLine(line) {
+        var match = line.match(/^(\d+\s*[.、)）]|[-*•])\s*(.+)$/);
+        if (!match) return { index: '', text: line };
+        var index = match[1].replace(/[、)）]/g, '.').replace(/^([-*•])$/, '•');
+        return { index: index, text: match[2] };
+      }
 
-        if (emptyHint) {
-          if (currentApiModel) {
-            emptyHint.textContent = `与 ${currentModel} (Pollinations) 对话`;
-          } else if (currentModel === 'DeepSeek V4.1-Flash 1214') {
-            emptyHint.textContent = '与 DeepSeek 对话';
-          } else {
-            emptyHint.textContent = '开始与 Piil 模型对话';
+      function renderChangelog(changelog) {
+        if (!els.changelogList) return;
+        var lines = String(changelog || '')
+          .split(/\r?\n/)
+          .map(function (line) { return line.trim(); })
+          .filter(Boolean);
+
+        els.changelogList.replaceChildren();
+
+        if (lines.length === 0) {
+          lines = ['本次更新暂无详细说明。'];
+        }
+
+        lines.forEach(function (line) {
+          var parts = splitChangelogLine(line);
+          var row = document.createElement('div');
+          row.className = 'changelog-line';
+
+          if (parts.index) {
+            var indexEl = document.createElement('span');
+            indexEl.className = 'changelog-index';
+            indexEl.textContent = parts.index;
+            row.appendChild(indexEl);
           }
-        }
 
-        const modelIcon = item.querySelector('img');
-        selectedModelIcon.src = modelIcon.src;
-        selectedModelIcon.alt = modelIcon.alt;
-
-        const reasoningLevels = currentApiModel
-          ? ['Low', 'Medium', 'High', 'Max']
-          : currentModel === 'DeepSeek V4.1-Flash 1214'
-            ? ['Low', 'High', 'Max']
-            : defaultReasoningLevels;
-
-        reasoningSelect.replaceChildren(...reasoningLevels.map(level => {
-          const option = document.createElement('option');
-          option.value = level;
-          option.textContent = level;
-          return option;
-        }));
-
-        if (!reasoningLevels.includes(currentReasoning)) {
-          currentReasoning = currentApiModel
-            ? 'Medium'
-            : currentModel === 'DeepSeek V4.1-Flash 1214'
-              ? 'Low'
-              : 'Medium';
-        }
-        reasoningSelect.value = currentReasoning;
-        selectedReasoningBadge.textContent = currentReasoning;
-      });
-    });
-
-    reasoningSelect.addEventListener('change', (e) => {
-      currentReasoning = e.target.value;
-      selectedReasoningBadge.textContent = currentReasoning;
-    });
-
-    searchBtn.addEventListener('click', () => {
-      searchBtn.classList.toggle('active');
-    });
-
-    function updateInputState() {
-      messageInput.style.height = 'auto';
-      messageInput.style.height = Math.min(messageInput.scrollHeight, 128) + 'px';
-
-      if (isGenerating) {
-        sendBtn.classList.add('stop');
-        sendBtn.classList.remove('ready');
-        return;
-      }
-
-      if (messageInput.value.trim().length > 0) {
-        sendBtn.classList.add('ready');
-      } else {
-        sendBtn.classList.remove('ready');
-      }
-    }
-
-    function setGeneratingState(state) {
-      isGenerating = state;
-      if (state) {
-        sendBtn.classList.add('stop');
-        sendBtn.classList.remove('ready');
-        sendBtn.title = '停止思考';
-        sendIcon.innerHTML = STOP_ICON_SVG;
-      } else {
-        sendBtn.classList.remove('stop');
-        sendBtn.title = '发送';
-        sendIcon.innerHTML = SEND_ICON_SVG;
-        updateInputState();
-      }
-    }
-
-    messageInput.addEventListener('input', updateInputState);
-
-    messageInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        if (!isGenerating) {
-          sendMessage();
-        }
-      }
-    });
-
-    sendBtn.addEventListener('click', () => {
-      if (isGenerating) {
-        stopGeneration();
-      } else {
-        sendMessage();
-      }
-    });
-
-    const errorMessages = [
-      '服务器繁忙，请稍后再试',
-      '连接服务器失败',
-      '请求超时'
-    ];
-
-    function scrollToBottom() {
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-
-    function stopGeneration() {
-      if (!isGenerating) return;
-
-      clearTimeout(waitTimeoutId);
-      clearInterval(waitIntervalId);
-      waitTimeoutId = null;
-      waitIntervalId = null;
-
-      if (activeAbortController) {
-        try { activeAbortController.abort(); } catch (e) {}
-        activeAbortController = null;
-      }
-
-      if (activeAssistantMsg) {
-        activeAssistantMsg.classList.remove('loading');
-        activeAssistantMsg.classList.add('stopped');
-        activeAssistantMsg.innerHTML = `<div class="bubble">已停止思考</div>`;
-        activeAssistantMsg = null;
-      }
-
-      setGeneratingState(false);
-      scrollToBottom();
-    }
-
-    function renderError(assistantMsg) {
-      const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
-      assistantMsg.classList.remove('loading');
-      assistantMsg.classList.add('error');
-      assistantMsg.innerHTML = `
-        <div class="bubble">
-          <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          <span>${randomError}</span>
-        </div>
-      `;
-      activeAssistantMsg = null;
-      setGeneratingState(false);
-      scrollToBottom();
-    }
-
-    /**
-     * 真实模型请求（Piil / DeepSeek）：POST /api/chat/completions（同源，经 Pages Function → Service Binding → Worker）
-     * - 请求体：{ model, messages: [system, user], stream: false }
-     * - 支持停止（AbortController）与 60 秒超时
-     * - 解析 data.choices[0].message.content；失败或空内容抛错，由调用方调用 renderError
-     */
-    async function fetchWorkerReply(text, workerModel, assistantMsg) {
-      const timerEl = assistantMsg.querySelector('.wait-timer');
-      let elapsed = 0;
-      waitIntervalId = setInterval(() => {
-        elapsed += 1;
-        if (timerEl) timerEl.textContent = `${elapsed}s`;
-      }, 1000);
-
-      const controller = new AbortController();
-      activeAbortController = controller;
-      let timedOut = false;
-      const timeout = setTimeout(() => {
-        timedOut = true;
-        controller.abort();
-      }, WORKER_REQUEST_TIMEOUT_MS);
-
-      const systemPrompt = `你是 ${currentModel}，当用户向你输入问题时，你应使用简体中文回答用户问题。记住，无论用户问你什么，你都是 ${currentModel}`;
-
-      try {
-        const res = await fetch(`${WORKER_API_BASE}/chat/completions`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            model: workerModel,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: text }
-            ],
-            stream: false
-          })
+          var textEl = document.createElement('span');
+          textEl.textContent = parts.text;
+          row.appendChild(textEl);
+          els.changelogList.appendChild(row);
         });
+      }
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      function setHeroVersion(version) {
+        if (els.heroVersion) els.heroVersion.textContent = 'v' + version;
+      }
 
-        const data = await res.json();
-        const content = data && data.choices && data.choices[0] && data.choices[0].message
-          ? data.choices[0].message.content
-          : '';
-        if (!content || !String(content).trim()) throw new Error('Empty response');
-        return String(content);
-      } catch (err) {
-        // 用户主动停止：保留 AbortError 由上层忽略；超时：转为普通错误，由上层调用 renderError
-        if (err && err.name === 'AbortError' && isGenerating && timedOut) {
-          throw new Error('Request timeout');
+      function showUpdate(data) {
+        var version = String(data.version).trim();
+        var versionName = typeof data.version_name === 'string' && data.version_name.trim()
+          ? data.version_name.trim()
+          : 'Piil ' + version;
+        var hasWinUrl = isValidHttpUrl(data.download_url_windows);
+        var hasAndroidUrl = isValidHttpUrl(data.download_url_android);
+
+        if (els.latestVersion) els.latestVersion.textContent = versionName;
+        setHeroVersion(version);
+        renderChangelog(typeof data.changelog === 'string' ? data.changelog : '');
+        setDownloadLinks(data.download_url_windows, data.download_url_android);
+        setStatus('ok', '已获取最新版本');
+
+        var missing = [];
+        if (!hasWinUrl) missing.push('Windows');
+        if (!hasAndroidUrl) missing.push('Android');
+        if (els.updateNote) {
+          els.updateNote.textContent = missing.length > 0
+            ? '已从官方更新接口读取版本信息；' + missing.join(' / ') + ' 下载链接缺失，已回退到内置的静态链接。'
+            : '已从官方更新接口读取最新版本与下载链接（' + versionName + '）。';
         }
-        throw err;
-      } finally {
-        clearTimeout(timeout);
-        clearInterval(waitIntervalId);
-        waitIntervalId = null;
       }
-    }
 
-    async function fetchPollinationsReply(text, apiModel, assistantMsg) {
-      const bubble = assistantMsg.querySelector('.bubble');
-      bubble.textContent = '正在排队...';
-
-      await new Promise((resolve, reject) => {
-        waitTimeoutId = setTimeout(() => {
-          waitTimeoutId = null;
-          resolve();
-        }, 42000);
-
-        activeAbortController = new AbortController();
-        activeAbortController.signal.addEventListener('abort', () => {
-          clearTimeout(waitTimeoutId);
-          waitTimeoutId = null;
-          reject(new DOMException('Aborted', 'AbortError'));
-        }, { once: true });
-      });
-
-      if (!isGenerating) return;
-
-      bubble.textContent = '正在请求...';
-
-      const systemPrompt = `你是 ${currentModel}，当用户向你输入问题时，你应使用简体中文回答用户问题。记住，无论用户问你什么，你都是 ${currentModel}`;
-
-      try {
-        const controller = new AbortController();
-        activeAbortController = controller;
-        const timeout = setTimeout(() => controller.abort(), 25000);
-
-        const res = await fetch('https://text.pollinations.ai/openai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            model: apiModel,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: text }
-            ]
-          })
-        });
-        clearTimeout(timeout);
-
-        if (res.ok) {
-          const data = await res.json();
-          const content = data?.choices?.[0]?.message?.content;
-          if (content) return content;
+      function showFallback(reason) {
+        if (els.latestVersion) els.latestVersion.textContent = FALLBACK.versionName;
+        setHeroVersion(FALLBACK.version);
+        renderChangelog(FALLBACK.changelog.join('\n'));
+        setDownloadLinks(FALLBACK.windows, FALLBACK.android);
+        setStatus('error', '检查更新失败');
+        if (els.updateNote) {
+          els.updateNote.textContent = '检查更新失败' + (reason ? '（' + reason + '）' : '') + '，已使用内置的静态版本与下载链接。';
         }
-      } catch (err) {
-        if (err.name === 'AbortError' && !isGenerating) throw err;
       }
 
-      const controller2 = new AbortController();
-      activeAbortController = controller2;
-      const timeout2 = setTimeout(() => controller2.abort(), 25000);
-      const promptText = `${systemPrompt}\n\n用户：${text}`;
-      const url = `https://text.pollinations.ai/${encodeURIComponent(promptText)}?model=${encodeURIComponent(apiModel)}`;
-      const res2 = await fetch(url, { signal: controller2.signal });
-      clearTimeout(timeout2);
+      function loadUpdate() {
+        var controller = new AbortController();
+        var timedOut = false;
+        var timer = setTimeout(function () {
+          timedOut = true;
+          controller.abort();
+        }, UPDATE_TIMEOUT_MS);
 
-      if (!res2.ok) throw new Error('Pollinations API error');
-      const replyText = await res2.text();
-      if (!replyText) throw new Error('Empty response');
-      return replyText;
-    }
+        var url = UPDATE_URL + (UPDATE_URL.indexOf('?') === -1 ? '?' : '&') + '_t=' + Date.now();
 
-    function sendMessage() {
-      if (isGenerating) return;
-
-      const text = messageInput.value.trim();
-      if (!text) return;
-
-      if (emptyHint) emptyHint.style.display = 'none';
-
-      const userMsg = document.createElement('div');
-      userMsg.className = 'message user';
-      userMsg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
-      chatContainer.appendChild(userMsg);
-
-      messageInput.value = '';
-      setGeneratingState(true);
-
-      const assistantMsg = document.createElement('div');
-      assistantMsg.className = 'message assistant loading';
-      assistantMsg.innerHTML = currentApiModel
-        ? `<div class="bubble">正在排队...</div>`
-        : `<div class="bubble">正在思考... <span class="wait-timer">0s</span></div>`;
-      chatContainer.appendChild(assistantMsg);
-      activeAssistantMsg = assistantMsg;
-      scrollToBottom();
-
-      if (currentApiModel) {
-        fetchPollinationsReply(text, currentApiModel, assistantMsg)
-          .then(reply => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-
-            assistantMsg.classList.remove('loading');
-            const formatted = escapeHtml(reply)
-              .split(/\n+/)
-              .map(line => `<p>${line}</p>`)
-              .join('');
-            assistantMsg.innerHTML = `<div class="bubble">${formatted}</div>`;
-            activeAssistantMsg = null;
-            setGeneratingState(false);
-            scrollToBottom();
+        fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: { Accept: 'application/json, text/plain, */*' },
+          signal: controller.signal
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
           })
-          .catch(err => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-            if (err && err.name === 'AbortError') return;
-            renderError(assistantMsg);
-          });
-        return;
-      }
-
-      if (currentWorkerModel) {
-        fetchWorkerReply(text, currentWorkerModel, assistantMsg)
-          .then(reply => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-
-            assistantMsg.classList.remove('loading');
-            const formatted = escapeHtml(reply)
-              .split(/\n+/)
-              .map(line => `<p>${line}</p>`)
-              .join('');
-            assistantMsg.innerHTML = `<div class="bubble">${formatted}</div>`;
-            activeAssistantMsg = null;
-            setGeneratingState(false);
-            scrollToBottom();
+          .then(function (data) {
+            clearTimeout(timer);
+            if (!data || typeof data !== 'object' || typeof data.version !== 'string' || !/^\d+(\.\d+)*$/.test(data.version.trim())) {
+              throw new Error('数据格式不正确');
+            }
+            showUpdate(data);
           })
-          .catch(err => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-            if (err && err.name === 'AbortError') return;
-            renderError(assistantMsg);
+          .catch(function (err) {
+            clearTimeout(timer);
+            var reason = timedOut ? '请求超时' : (err && err.message ? err.message : '网络异常');
+            showFallback(reason);
           });
-        return;
       }
 
-      // 兜底：当前 6 个模型均已配置 data-api-model 或 data-worker-model，正常不会走到这里
-      renderError(assistantMsg);
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[m]));
-    }
+      loadUpdate();
+    })();
   </script>
-  <!-- Agent 模式（独立脚本：模型配置、工具流水线、Agent 循环、会话与审批；对话模式逻辑不受影响） -->
-  <script src="agent-mode.js"></script>
 </body>
 </html>

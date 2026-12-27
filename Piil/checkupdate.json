@@ -1,8 +1,8 @@
 {
-  "version_name": "Piil 1.4.0",
-  "version": "1.4.0",
-  "changelog": "1. 对话模式接入真实模型：Piil 1.0 Flash、Piil 1.0、DeepSeek V4.1-Flash 1214 通过 Cloudflare 同源代理调用，前端不暴露任何 Key\n2. Windows / Android 客户端改为加载官方在线页面，界面更新即时生效；加载失败显示错误页并支持重试\n3. 新增 Agent 模式：工具调用与审批、联网搜索、网页读取、跨会话记忆、多套模型配置\n4. 应用名称统一为 Piil，保留深色 / 浅色主题与运行中排队消息",
-  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.4.0/Piil-1.4.0-win-x64-setup.exe",
-  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.4.0-android.apk",
+  "version_name": "Piil 1.4.1",
+  "version": "1.4.1",
+  "changelog": "1. 官网全新改版：全新的深色首页与模块化布局，下载区自动读取最新版本\n2. 站点结构调整：官网迁至 /Piil/，聊天页改为 /Piil/chat.html\n3. 聊天页左上角新增「下载客户端」入口，一键前往下载\n4. 客户端 1.4.1 适配新地址，Windows 安装包改由 GitHub Releases 分发",
+  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.4.1/Piil-1.4.1-win-x64-setup.exe",
+  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.4.1-android.apk",
   "force_update": false
 }
