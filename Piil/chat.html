@@ -570,6 +570,43 @@
       display: flex;
     }
 
+    /* 竖屏 / 窄屏：桌面版的 right: 160px + width: 320px 会把菜单左半截挤出屏幕，
+       这里改为相对输入区左右各留 16px 的自适应浮层，并按视口高度限制最大高度。 */
+    @media (max-width: 640px) {
+      .model-popup {
+        left: 16px;
+        right: 16px;
+        width: auto;
+        max-width: none;
+        max-height: 50vh;
+      }
+    }
+
+    /* 竖屏窄屏：模型按钮自适应收缩、模型名省略，保证联网搜索 / 推理徽标 / 发送按钮不被挤出屏幕 */
+    @media (max-width: 480px) {
+      .left-controls {
+        flex-shrink: 0;
+      }
+
+      .right-controls {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .model-btn {
+        min-width: 0;
+        flex: 1 1 auto;
+        max-width: 100%;
+      }
+
+      #selectedModelText {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
     @keyframes popUp {
       from { opacity: 0; transform: translateY(8px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1036,6 +1073,9 @@
       item.addEventListener('click', () => {
         document.querySelectorAll('.model-item').forEach(el => el.classList.remove('selected'));
         item.classList.add('selected');
+        // 选中后立即收起菜单（竖屏下避免菜单继续遮挡输入区）
+        modelPopup.classList.remove('show');
+        modelBtn.classList.remove('open');
         currentModel = item.dataset.model;
         currentApiModel = item.dataset.apiModel || null;
         currentWorkerModel = item.dataset.workerModel || null;

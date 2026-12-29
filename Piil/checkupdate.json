@@ -1,8 +1,8 @@
 {
-  "version_name": "Piil 1.4.3",
-  "version": "1.4.3",
-  "changelog": "1. Agent 模式调整为客户端专属（Windows / Android），网页端保持纯粹的对话体验\n2. 客户端内不再显示「下载客户端」入口，网页端保留该入口\n3. 修复 Windows 任务栏图标显示为空白的问题，任务栏与标题栏统一显示 Piil 图标\n4. 客户端版本 1.4.3，Windows 安装包继续通过 GitHub Releases 分发",
-  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.4.3/Piil-1.4.3-win-x64-setup.exe",
-  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.4.3-android.apk",
+  "version_name": "Piil 1.4.4",
+  "version": "1.4.4",
+  "changelog": "1. 修复竖屏 / 窄屏设备上模型选择菜单超出屏幕的问题，自适应全宽展示\n2. 选择模型后立即收起菜单；窄屏输入区自适应收缩，按钮不再被挤出\n3. 历史对话侧边栏：按时间分组、本地持久化，支持重命名与删除\n4. Agent 模式仅客户端启用，网页端保持纯净对话与 Markdown 代码渲染",
+  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.4.4/Piil-1.4.4-win-x64-setup.exe",
+  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.4.4-android.apk",
   "force_update": false
 }
