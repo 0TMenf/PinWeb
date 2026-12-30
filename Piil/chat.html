@@ -666,6 +666,35 @@
       text-decoration: underline;
     }
 
+    .search-fallback-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .search-fallback-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-fallback-item a {
+      color: var(--pill-active-text);
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .search-fallback-item a:hover {
+      text-decoration: underline;
+    }
+
+    .search-fallback-snippet {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+
     .model-btn {
       background: var(--model-btn-bg);
       border-color: var(--model-btn-border);
@@ -1576,23 +1605,41 @@
       scrollToBottom();
     }
 
+    function renderSearchFallbackHtml(sources) {
+      const items = (sources || []).slice(0, 4).filter((item) => item && /^https?:\/\//i.test(String(item.url || '')));
+      if (!items.length) return '';
+      const list = items.map((item, index) => {
+        const title = escapeHtml(String(item.title || '来源'));
+        const url = escapeHtml(String(item.url));
+        const snippet = escapeHtml(String(item.snippet || '').slice(0, 180));
+        return `<div class="search-fallback-item"><a href="${url}" target="_blank" rel="noopener noreferrer">${index + 1}. ${title}</a>${snippet ? `<div class="search-fallback-snippet">${snippet}</div>` : ''}</div>`;
+      }).join('');
+      return `<div class="search-fallback-note">模型服务暂时繁忙，以下为联网检索到的参考结果：</div><div class="search-fallback-list">${list}</div>${renderSourcesHtml(sources)}`;
+    }
+
     function renderError(assistantMsg, sources) {
-      const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+      const hasSources = Array.isArray(sources) && sources.some((item) => item && /^https?:\/\//i.test(String(item.url || '')));
       assistantMsg.classList.remove('loading');
-      assistantMsg.classList.add('error');
-      assistantMsg.innerHTML = `
-        <div class="bubble">
-          <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          <span>${randomError}</span>
-          ${renderSourcesHtml(sources)}
-        </div>
-      `;
       activeAssistantMsg = null;
-      if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(randomError, 'error');
+      if (hasSources) {
+        assistantMsg.innerHTML = `<div class="bubble">${renderSearchFallbackHtml(sources)}</div>`;
+        const plain = sources.slice(0, 4).map((item, i) => `${i + 1}. ${item.title || '来源'}\n${item.snippet || ''}\n${item.url}`).join('\n\n');
+        if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(`联网检索结果（模型暂时繁忙）：\n${plain}`, 'ok');
+      } else {
+        const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+        assistantMsg.classList.add('error');
+        assistantMsg.innerHTML = `
+          <div class="bubble">
+            <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>${randomError}</span>
+          </div>
+        `;
+        if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(randomError, 'error');
+      }
       setGeneratingState(false);
       scrollToBottom();
     }
