@@ -1577,7 +1577,7 @@
       scrollToBottom();
     }
 
-    function renderError(assistantMsg) {
+    function renderError(assistantMsg, sources) {
       const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
       assistantMsg.classList.remove('loading');
       assistantMsg.classList.add('error');
@@ -1589,6 +1589,7 @@
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
           <span>${randomError}</span>
+          ${renderSourcesHtml(sources)}
         </div>
       `;
       activeAssistantMsg = null;
@@ -1599,7 +1600,7 @@
 
     /**
      * 真实模型请求：POST /api/chat/completions（同源，经 Pages Function → Service Binding → Worker）
-     * - 请求体：{ model, messages: [system, user], stream: false, web_search, attachments }
+     * - 请求体：{ model, messages: [system, user], stream: false, search_results, attachments }
      * - 所有模型支持图片与附件；联网搜索由 Worker 服务端执行并返回 piil_sources
      * - 支持停止（AbortController）与 60 秒超时
      * - 解析 data.choices[0].message.content；失败或空内容抛错，由调用方调用 renderError
@@ -1795,12 +1796,12 @@
             if (!isGenerating || !activeAssistantMsg) return;
             activeAbortController = null;
             if (err && err.name === 'AbortError') return;
-            renderError(assistantMsg);
+            renderError(assistantMsg, searchResults);
           });
         return;
       }
 
-      renderError(assistantMsg);
+      renderError(assistantMsg, searchResults);
     }
 
     /** 将助手回复中的 Markdown 代码块、行内代码与常见排版渲染为安全 HTML（先转义再生成标签） */
