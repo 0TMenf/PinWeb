@@ -1,7 +1,8 @@
 {
   "version": 1,
   "include": [
-    "/api/chat/completions"
+    "/api/chat/completions",
+    "/api/search"
   ],
   "exclude": []
 }

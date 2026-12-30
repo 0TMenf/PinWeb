@@ -489,6 +489,183 @@
       color: var(--pill-active-text);
     }
 
+    .left-controls {
+      position: relative;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 16px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover, .icon-btn.open {
+      background: var(--pill-hover-bg);
+      border-color: var(--pill-hover-border);
+      color: var(--text-main);
+    }
+
+    .attach-popup {
+      display: none;
+      position: absolute;
+      bottom: 40px;
+      left: 0;
+      min-width: 168px;
+      padding: 4px;
+      border-radius: 8px;
+      background: var(--popup-bg);
+      border: 1px solid var(--popup-border);
+      box-shadow: var(--popup-shadow);
+      flex-direction: column;
+      gap: 4px;
+      z-index: 20;
+    }
+
+    .attach-popup.show {
+      display: flex;
+    }
+
+    .attach-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .attach-option:hover {
+      background: var(--model-item-hover);
+    }
+
+    .attach-option span {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .attachment-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+    }
+
+    .attachment-bar[hidden] {
+      display: none;
+    }
+
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .attach-chip img {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .attach-chip-name {
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .attach-chip-size {
+      color: var(--text-muted);
+    }
+
+    .attach-chip-remove {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .attach-chip-remove:hover {
+      color: var(--error-color);
+    }
+
+    .attach-toast {
+      color: var(--error-color);
+      font-size: 12px;
+    }
+
+    .msg-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .msg-attachments img {
+      max-width: 160px;
+      max-height: 160px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .sources-box {
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+    }
+
+    .sources-title {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .sources-box a {
+      display: block;
+      font-size: 12px;
+      color: var(--pill-active-text);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 2px 0;
+    }
+
+    .sources-box a:hover {
+      text-decoration: underline;
+    }
+
     .model-btn {
       background: var(--model-btn-bg);
       border-color: var(--model-btn-border);
@@ -791,7 +968,7 @@
 
   <!-- 聊天记录区 -->
   <div class="chat-container" id="chatContainer">
-    <div class="empty-hint" id="emptyHint">开始与 Piil 模型对话</div>
+    <div class="empty-hint" id="emptyHint">开始与 Piil 模型对话（支持图片与附件）</div>
   </div>
 
   <!-- 底部输入框与模型选择弹窗 -->
@@ -820,25 +997,24 @@
         </div>
       </div>
 
-      <!-- Pollinations 模型 -->
-      <div class="model-item" data-model="Pollinations OpenAI" data-api-model="openai">
+      <div class="model-item" data-model="Hy4.1 Flash" data-worker-model="Hy4.1-flash">
         <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations OpenAI" referrerpolicy="no-referrer" />
-          <span>Pollinations OpenAI</span>
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Hy4.1 Flash" referrerpolicy="no-referrer" />
+          <span>Hy4.1 Flash</span>
         </div>
       </div>
 
-      <div class="model-item" data-model="Pollinations Mistral" data-api-model="mistral">
+      <div class="model-item" data-model="GLM-5.3-Flash" data-worker-model="GLM-5.3-Flash">
         <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations Mistral" referrerpolicy="no-referrer" />
-          <span>Pollinations Mistral</span>
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="GLM-5.3-Flash" referrerpolicy="no-referrer" />
+          <span>GLM-5.3-Flash</span>
         </div>
       </div>
 
-      <div class="model-item" data-model="Pollinations Llama" data-api-model="llama">
+      <div class="model-item" data-model="GLM-4.6V-Flash" data-worker-model="glm-4.6v-flash">
         <div class="model-item-left">
-          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="Pollinations Llama" referrerpolicy="no-referrer" />
-          <span>Pollinations Llama</span>
+          <img class="piil-logo" src="https://www.pinkoc.top/logo.png" alt="GLM-4.6V-Flash" referrerpolicy="no-referrer" />
+          <span>GLM-4.6V-Flash</span>
         </div>
       </div>
 
@@ -865,11 +1041,23 @@
 
     <!-- 输入框本体 -->
     <div class="composer">
+      <div class="attachment-bar" id="attachmentBar" hidden></div>
       <textarea id="messageInput" rows="1" placeholder="请输入消息"></textarea>
 
       <div class="composer-footer">
-        <!-- 左侧按钮（无加号） -->
         <div class="left-controls">
+          <button class="icon-btn" id="attachBtn" type="button" title="上传图片 / 添加附件" aria-label="上传图片或附件">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <div class="attach-popup" id="attachPopup">
+            <button type="button" class="attach-option" id="pickImageBtn">上传图片 <span>≤ 5MB</span></button>
+            <button type="button" class="attach-option" id="pickFileBtn">添加附件 <span>≤ 5MB</span></button>
+          </div>
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+          <input id="fileInput" type="file" multiple hidden />
           <button class="pill-btn" id="searchBtn" type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -923,6 +1111,13 @@
     const selectedModelIcon = modelBtn.querySelector('img');
     const defaultReasoningLevels = Array.from(reasoningSelect.options, option => option.value);
     const searchBtn = document.getElementById('searchBtn');
+    const attachBtn = document.getElementById('attachBtn');
+    const attachPopup = document.getElementById('attachPopup');
+    const pickImageBtn = document.getElementById('pickImageBtn');
+    const pickFileBtn = document.getElementById('pickFileBtn');
+    const imageInput = document.getElementById('imageInput');
+    const fileInput = document.getElementById('fileInput');
+    const attachmentBar = document.getElementById('attachmentBar');
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
     const sendIcon = document.getElementById('sendIcon');
@@ -930,12 +1125,14 @@
     const emptyHint = document.getElementById('emptyHint');
 
     let currentModel = 'Piil 1.0 Flash';
-    let currentApiModel = null;
     let currentWorkerModel = 'piil-1.0-flash';
     let currentReasoning = 'Medium';
+    const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+    const MAX_ATTACHMENTS = 5;
+    let pendingAttachments = [];
 
     // 同源代理入口：POST /api/chat/completions（由 Pages Function 通过 Service Binding 内部转发给 Worker）
-    // 前端不持有任何 API Key，也不直连任何第三方模型服务（模型密钥只保存在 Worker 的 Secret 中）。
+    // 前端不持有任何 API Key，也不直连任何模型服务（模型密钥只保存在 Worker 的 Secret 中）。
     const WORKER_API_BASE = '/api';
     const WORKER_REQUEST_TIMEOUT_MS = 60000;
 
@@ -944,7 +1141,10 @@
       workerModels: Object.freeze({
         'Piil 1.0 Flash': 'piil-1.0-flash',
         'Piil 1.0': 'piil-1.0',
-        'DeepSeek V4.1-Flash 1214': 'DeepSeek-V4.1-Flash'
+        'DeepSeek V4.1-Flash 1214': 'DeepSeek-V4.1-Flash',
+        'Hy4.1 Flash': 'Hy4.1-flash',
+        'GLM-5.3-Flash': 'GLM-5.3-Flash',
+        'GLM-4.6V-Flash': 'glm-4.6v-flash'
       })
     });
 
@@ -1077,17 +1277,16 @@
         modelPopup.classList.remove('show');
         modelBtn.classList.remove('open');
         currentModel = item.dataset.model;
-        currentApiModel = item.dataset.apiModel || null;
         currentWorkerModel = item.dataset.workerModel || null;
         selectedModelText.textContent = currentModel;
 
         if (emptyHint) {
-          if (currentApiModel) {
-            emptyHint.textContent = `与 ${currentModel} (Pollinations) 对话`;
-          } else if (currentModel === 'DeepSeek V4.1-Flash 1214') {
+          if (currentModel === 'DeepSeek V4.1-Flash 1214') {
             emptyHint.textContent = '与 DeepSeek 对话';
+          } else if (currentWorkerModel && !currentWorkerModel.startsWith('piil-')) {
+            emptyHint.textContent = `与 ${currentModel} 对话（支持图片与附件）`;
           } else {
-            emptyHint.textContent = '开始与 Piil 模型对话';
+            emptyHint.textContent = '开始与 Piil 模型对话（支持图片与附件）';
           }
         }
 
@@ -1095,11 +1294,14 @@
         selectedModelIcon.src = modelIcon.src;
         selectedModelIcon.alt = modelIcon.alt;
 
-        const reasoningLevels = currentApiModel
-          ? ['Low', 'Medium', 'High', 'Max']
-          : currentModel === 'DeepSeek V4.1-Flash 1214'
-            ? ['Low', 'High', 'Max']
-            : defaultReasoningLevels;
+        const reasoningLevels = (
+          currentModel === 'DeepSeek V4.1-Flash 1214' ||
+          currentWorkerModel === 'Hy4.1-flash' ||
+          currentWorkerModel === 'GLM-5.3-Flash' ||
+          currentWorkerModel === 'glm-4.6v-flash'
+        )
+          ? ['Low', 'High', 'Max']
+          : defaultReasoningLevels;
 
         reasoningSelect.replaceChildren(...reasoningLevels.map(level => {
           const option = document.createElement('option');
@@ -1109,11 +1311,7 @@
         }));
 
         if (!reasoningLevels.includes(currentReasoning)) {
-          currentReasoning = currentApiModel
-            ? 'Medium'
-            : currentModel === 'DeepSeek V4.1-Flash 1214'
-              ? 'Low'
-              : 'Medium';
+          currentReasoning = currentModel === 'DeepSeek V4.1-Flash 1214' ? 'Low' : 'Medium';
         }
         reasoningSelect.value = currentReasoning;
         selectedReasoningBadge.textContent = currentReasoning;
@@ -1129,6 +1327,170 @@
       searchBtn.classList.toggle('active');
     });
 
+    /* ---------------- 图片与附件上传（单文件 ≤ 5MB，全模型多模态） ---------------- */
+    const TEXT_EXT_RE = /\.(txt|md|markdown|json|csv|tsv|xml|html?|css|js|mjs|cjs|ts|jsx|tsx|py|java|c|cc|cpp|h|hpp|go|rs|sql|ya?ml|log|ini|cfg|conf|env|sh|bat|ps1|kt|kts|swift|php|rb|lua|r|toml|properties|srt|vtt)$/i;
+    const IMAGE_DATA_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+    }
+
+    function showAttachToast(message) {
+      const old = attachmentBar.querySelector('.attach-toast');
+      if (old) old.remove();
+      attachmentBar.hidden = false;
+      const toast = document.createElement('span');
+      toast.className = 'attach-toast';
+      toast.textContent = message;
+      attachmentBar.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+        if (!pendingAttachments.length) attachmentBar.hidden = true;
+      }, 4000);
+    }
+
+    function closeAttachPopup() {
+      attachPopup.classList.remove('show');
+      attachBtn.classList.remove('open');
+    }
+
+    function renderAttachmentBar() {
+      const toast = attachmentBar.querySelector('.attach-toast');
+      attachmentBar.replaceChildren();
+      if (toast) attachmentBar.appendChild(toast);
+      attachmentBar.hidden = pendingAttachments.length === 0 && !toast;
+      for (let i = 0; i < pendingAttachments.length; i++) {
+        const item = pendingAttachments[i];
+        const chip = document.createElement('div');
+        chip.className = 'attach-chip';
+        if (item.type === 'image' && item.dataUrl) {
+          const img = document.createElement('img');
+          img.src = item.dataUrl;
+          img.alt = item.name;
+          chip.appendChild(img);
+        }
+        const name = document.createElement('span');
+        name.className = 'attach-chip-name';
+        name.textContent = item.name;
+        name.title = item.name;
+        const size = document.createElement('span');
+        size.className = 'attach-chip-size';
+        size.textContent = formatBytes(item.size);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'attach-chip-remove';
+        remove.textContent = '×';
+        remove.title = '移除';
+        remove.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pendingAttachments.splice(i, 1);
+          renderAttachmentBar();
+          updateInputState();
+        });
+        chip.appendChild(name);
+        chip.appendChild(size);
+        chip.appendChild(remove);
+        attachmentBar.appendChild(chip);
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('read error'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('read error'));
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const room = MAX_ATTACHMENTS - pendingAttachments.length;
+      if (room <= 0) {
+        showAttachToast(`最多添加 ${MAX_ATTACHMENTS} 个附件`);
+        return;
+      }
+      const accepted = [];
+      let skippedSize = 0;
+      let skippedType = 0;
+      for (const file of files.slice(0, room)) {
+        if (file.size > MAX_ATTACHMENT_BYTES) {
+          skippedSize += 1;
+          continue;
+        }
+        const isImage = /^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type || '');
+        if (isImage) {
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            if (!IMAGE_DATA_RE.test(dataUrl)) {
+              skippedType += 1;
+              continue;
+            }
+            accepted.push({ name: file.name || '图片', size: file.size, type: 'image', dataUrl });
+          } catch (_) {
+            skippedType += 1;
+          }
+        } else if (file.type.startsWith('text/') || TEXT_EXT_RE.test(file.name || '')) {
+          try {
+            const raw = await readFileAsText(file);
+            accepted.push({ name: file.name || '附件', size: file.size, type: 'text', text: raw.slice(0, 20000) });
+          } catch (_) {
+            skippedType += 1;
+          }
+        } else {
+          // 二进制附件（PDF / Office / 压缩包等）：保留文件名与大小作为上下文提示
+          accepted.push({ name: file.name || '附件', size: file.size, type: 'binary' });
+        }
+      }
+      if (files.length > room) showAttachToast(`最多添加 ${MAX_ATTACHMENTS} 个附件，超出部分已忽略`);
+      else if (skippedSize) showAttachToast('单个文件不能超过 5MB');
+      else if (skippedType) showAttachToast('仅支持 PNG / JPG / WebP / GIF 图片');
+      if (accepted.length) {
+        pendingAttachments = pendingAttachments.concat(accepted);
+        renderAttachmentBar();
+        updateInputState();
+      }
+    }
+
+    attachBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = attachPopup.classList.toggle('show');
+      attachBtn.classList.toggle('open', isOpen);
+    });
+    pickImageBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAttachPopup();
+      imageInput.click();
+    });
+    pickFileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAttachPopup();
+      fileInput.click();
+    });
+    imageInput.addEventListener('change', () => {
+      handleFiles(imageInput.files);
+      imageInput.value = '';
+    });
+    fileInput.addEventListener('change', () => {
+      handleFiles(fileInput.files);
+      fileInput.value = '';
+    });
+    document.addEventListener('click', (e) => {
+      if (!attachPopup.contains(e.target) && !attachBtn.contains(e.target)) closeAttachPopup();
+    });
+
     function updateInputState() {
       messageInput.style.height = 'auto';
       messageInput.style.height = Math.min(messageInput.scrollHeight, 128) + 'px';
@@ -1139,7 +1501,7 @@
         return;
       }
 
-      if (messageInput.value.trim().length > 0) {
+      if (messageInput.value.trim().length > 0 || pendingAttachments.length > 0) {
         sendBtn.classList.add('ready');
       } else {
         sendBtn.classList.remove('ready');
@@ -1236,12 +1598,13 @@
     }
 
     /**
-     * 真实模型请求（Piil / DeepSeek）：POST /api/chat/completions（同源，经 Pages Function → Service Binding → Worker）
-     * - 请求体：{ model, messages: [system, user], stream: false }
+     * 真实模型请求：POST /api/chat/completions（同源，经 Pages Function → Service Binding → Worker）
+     * - 请求体：{ model, messages: [system, user], stream: false, web_search, attachments }
+     * - 所有模型支持图片与附件；联网搜索由 Worker 服务端执行并返回 piil_sources
      * - 支持停止（AbortController）与 60 秒超时
      * - 解析 data.choices[0].message.content；失败或空内容抛错，由调用方调用 renderError
      */
-    async function fetchWorkerReply(text, workerModel, assistantMsg) {
+    async function fetchWorkerReply(text, workerModel, assistantMsg, options) {
       const timerEl = assistantMsg.querySelector('.wait-timer');
       let elapsed = 0;
       waitIntervalId = setInterval(() => {
@@ -1275,7 +1638,9 @@
               { role: 'system', content: systemPrompt },
               { role: 'user', content: text }
             ],
-            stream: false
+            stream: false,
+            search_results: (options && options.searchResults) || [],
+            attachments: (options && options.attachments) || []
           })
         });
 
@@ -1286,7 +1651,10 @@
           ? data.choices[0].message.content
           : '';
         if (!content || !String(content).trim()) throw new Error('Empty response');
-        return String(content);
+        return {
+          content: String(content),
+          sources: Array.isArray(data.piil_sources) ? data.piil_sources : []
+        };
       } catch (err) {
         // 用户主动停止：保留 AbortError 由上层忽略；超时：转为普通错误，由上层调用 renderError
         if (err && err.name === 'AbortError' && isGenerating && timedOut) {
@@ -1300,130 +1668,126 @@
       }
     }
 
-    async function fetchPollinationsReply(text, apiModel, assistantMsg) {
-      const bubble = assistantMsg.querySelector('.bubble');
-      bubble.textContent = '正在排队...';
-
-      await new Promise((resolve, reject) => {
-        waitTimeoutId = setTimeout(() => {
-          waitTimeoutId = null;
-          resolve();
-        }, 42000);
-
-        activeAbortController = new AbortController();
-        activeAbortController.signal.addEventListener('abort', () => {
-          clearTimeout(waitTimeoutId);
-          waitTimeoutId = null;
-          reject(new DOMException('Aborted', 'AbortError'));
-        }, { once: true });
-      });
-
-      if (!isGenerating) return;
-
-      bubble.textContent = '正在请求...';
-
-      const systemPrompt = `你是 ${currentModel}，当用户向你输入问题时，你应使用简体中文回答用户问题。记住，无论用户问你什么，你都是 ${currentModel}`;
-
+    /** 联网搜索（服务端执行）：POST /api/search，失败返回空数组而不阻断对话 */
+    async function fetchSearchResults(query) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
       try {
-        const controller = new AbortController();
-        activeAbortController = controller;
-        const timeout = setTimeout(() => controller.abort(), 25000);
-
-        const res = await fetch('https://text.pollinations.ai/openai', {
+        const res = await fetch(`${WORKER_API_BASE}/search`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
-          body: JSON.stringify({
-            model: apiModel,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: text }
-            ]
-          })
+          body: JSON.stringify({ query: String(query || '').slice(0, 200) })
         });
-        clearTimeout(timeout);
-
-        if (res.ok) {
-          const data = await res.json();
-          const content = data?.choices?.[0]?.message?.content;
-          if (content) return content;
-        }
-      } catch (err) {
-        if (err.name === 'AbortError' && !isGenerating) throw err;
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data && data.results) ? data.results.slice(0, 6) : [];
+      } catch (_) {
+        return [];
+      } finally {
+        clearTimeout(timer);
       }
-
-      const controller2 = new AbortController();
-      activeAbortController = controller2;
-      const timeout2 = setTimeout(() => controller2.abort(), 25000);
-      const promptText = `${systemPrompt}\n\n用户：${text}`;
-      const url = `https://text.pollinations.ai/${encodeURIComponent(promptText)}?model=${encodeURIComponent(apiModel)}`;
-      const res2 = await fetch(url, { signal: controller2.signal });
-      clearTimeout(timeout2);
-
-      if (!res2.ok) throw new Error('Pollinations API error');
-      const replyText = await res2.text();
-      if (!replyText) throw new Error('Empty response');
-      return replyText;
     }
 
-    function sendMessage() {
+    function renderSourcesHtml(sources) {
+      if (!Array.isArray(sources) || !sources.length) return '';
+      const items = sources.slice(0, 6).map((item) => {
+        const title = escapeHtml(String((item && item.title) || '来源'));
+        const url = String((item && item.url) || '');
+        if (!/^https?:\/\//i.test(url)) return '';
+        return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${title}</a>`;
+      }).filter(Boolean);
+      if (!items.length) return '';
+      return `<div class="sources-box"><div class="sources-title">联网搜索来源</div>${items.join('')}</div>`;
+    }
+
+    async function sendMessage() {
       if (isGenerating) return;
 
-      const text = messageInput.value.trim();
-      if (!text) return;
+      const typed = messageInput.value.trim();
+      const attachments = pendingAttachments.slice();
+      if (!typed && !attachments.length) return;
+
+      const webSearch = searchBtn.classList.contains('active');
+      const displayText = typed || '请查看附件';
+      const textParts = [displayText];
+      const historyParts = [];
+      const workerAttachments = [];
+
+      for (const item of attachments) {
+        if (item.type === 'text' && item.text) {
+          textParts.push(`\n\n--- 附件：${item.name} ---\n${item.text}\n--- 附件结束 ---`);
+          historyParts.push(`[附件：${item.name}]`);
+        } else if (item.type === 'image') {
+          historyParts.push(`[图片：${item.name}]`);
+          workerAttachments.push({ name: item.name, size: item.size, type: 'image', dataUrl: item.dataUrl });
+        } else {
+          historyParts.push(`[附件：${item.name}]`);
+          workerAttachments.push({ name: item.name, size: item.size, type: 'binary' });
+        }
+      }
+      const textForModel = textParts.join('');
+      const recordText = [displayText, ...historyParts].join('\n');
 
       if (emptyHint) emptyHint.style.display = 'none';
 
       const userMsg = document.createElement('div');
       userMsg.className = 'message user';
-      userMsg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = escapeHtml(displayText) +
+        (historyParts.length ? `<div class="msg-attachments">${historyParts.map(escapeHtml).join('')}</div>` : '');
+      const imagePreviews = attachments.filter((a) => a.type === 'image' && a.dataUrl);
+      if (imagePreviews.length) {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg-attachments';
+        for (const img of imagePreviews) {
+          const el = document.createElement('img');
+          el.src = img.dataUrl;
+          el.alt = img.name;
+          wrap.appendChild(el);
+        }
+        bubble.appendChild(wrap);
+      }
+      userMsg.appendChild(bubble);
       chatContainer.appendChild(userMsg);
-      if (window.PiilChatHistory) window.PiilChatHistory.recordUser(text);
+      if (window.PiilChatHistory) window.PiilChatHistory.recordUser(recordText);
 
       messageInput.value = '';
+      pendingAttachments = [];
+      renderAttachmentBar();
       setGeneratingState(true);
 
       const assistantMsg = document.createElement('div');
       assistantMsg.className = 'message assistant loading';
-      assistantMsg.innerHTML = currentApiModel
-        ? `<div class="bubble">正在排队...</div>`
-        : `<div class="bubble">正在思考... <span class="wait-timer">0s</span></div>`;
+      assistantMsg.innerHTML = `<div class="bubble">${webSearch ? '正在联网搜索...' : '正在思考...'} <span class="wait-timer">0s</span></div>`;
       chatContainer.appendChild(assistantMsg);
       activeAssistantMsg = assistantMsg;
       scrollToBottom();
 
-      if (currentApiModel) {
-        fetchPollinationsReply(text, currentApiModel, assistantMsg)
-          .then(reply => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-
-            assistantMsg.classList.remove('loading');
-            assistantMsg.innerHTML = `<div class="bubble">${formatAssistantHtml(reply)}</div>`;
-            activeAssistantMsg = null;
-            if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(reply, 'ok');
-            setGeneratingState(false);
-            scrollToBottom();
-          })
-          .catch(err => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-            if (err && err.name === 'AbortError') return;
-            renderError(assistantMsg);
-          });
-        return;
+      let searchResults = [];
+      if (webSearch) {
+        searchResults = await fetchSearchResults(displayText);
+        if (!isGenerating || !activeAssistantMsg) return;
+        const bubbleEl = assistantMsg.querySelector('.bubble');
+        if (bubbleEl) bubbleEl.innerHTML = `${searchResults.length ? '已获取联网结果，正在思考...' : '未检索到相关结果，正在思考...'} <span class="wait-timer">0s</span>`;
       }
 
       if (currentWorkerModel) {
-        fetchWorkerReply(text, currentWorkerModel, assistantMsg)
-          .then(reply => {
+        fetchWorkerReply(textForModel, currentWorkerModel, assistantMsg, {
+          searchResults,
+          attachments: workerAttachments
+        })
+          .then(result => {
             if (!isGenerating || !activeAssistantMsg) return;
             activeAbortController = null;
+            const content = result && result.content ? result.content : '';
+            const sources = result && result.sources ? result.sources : [];
 
             assistantMsg.classList.remove('loading');
-            assistantMsg.innerHTML = `<div class="bubble">${formatAssistantHtml(reply)}</div>`;
+            assistantMsg.innerHTML = `<div class="bubble">${formatAssistantHtml(content)}${renderSourcesHtml(sources)}</div>`;
             activeAssistantMsg = null;
-            if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(reply, 'ok');
+            if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(content, 'ok');
             setGeneratingState(false);
             scrollToBottom();
           })
@@ -1436,7 +1800,6 @@
         return;
       }
 
-      // 兜底：当前 6 个模型均已配置 data-api-model 或 data-worker-model，正常不会走到这里
       renderError(assistantMsg);
     }
 
