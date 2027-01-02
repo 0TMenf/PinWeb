@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 生成内容警告</title>
+    <style>
+        /* ===== 来自 style.txt 的核心变量 ===== */
+        :root {
+            --bg-body: #ffffff;
+            --bg-container: #ffffff;
+            --bg-modal: #ffffff;
+            --bg-btn: #f5f5f5;
+            --bg-btn-primary: #1a1a1a;
+            --bg-btn-secondary: transparent;
+
+            --text-primary: #1a1a1a;
+            --text-secondary: #555;
+            --text-muted: #777;
+            --text-btn-primary: #ffffff;
+            --text-btn-secondary: #1a1a1a;
+            --text-highlight: #d0312d;
+
+            --border-color: rgba(0, 0, 0, 0.06);
+            --border-btn: #d0d0d0;
+            --border-modal: #e0e0e0;
+
+            --shadow-modal: 0 40px 80px rgba(0, 0, 0, 0.20);
+            --shadow-btn: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --transition-theme: 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #121212;
+            --bg-container: #1a1a1a;
+            --bg-modal: #1f1f1f;
+            --bg-btn: #2c2c2c;
+            --bg-btn-primary: #e8e8e8;
+            --bg-btn-secondary: transparent;
+
+            --text-primary: #f0f0f0;
+            --text-secondary: #b5b5b5;
+            --text-muted: #7e7e7e;
+            --text-btn-primary: #1a1a1a;
+            --text-btn-secondary: #f0f0f0;
+            --text-highlight: #f57c5a;
+
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-btn: #4a4a4a;
+            --border-modal: #3a3a3a;
+
+            --shadow-modal: 0 30px 70px rgba(0, 0, 0, 0.65);
+            --shadow-btn: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg-body);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            color: var(--text-primary);
+            transition: background var(--transition-theme), color var(--transition-theme);
+        }
+
+        /* ===== 警告卡片主体 ===== */
+        .ai-warning-card {
+            background: var(--bg-modal);
+            border-radius: 32px;
+            padding: 40px 36px 34px;
+            width: 100%;
+            max-width: 470px;
+            box-shadow: var(--shadow-modal);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            text-align: center;
+            position: relative;
+            animation: modalFadeIn 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: background var(--transition-theme), border-color var(--transition-theme), box-shadow var(--transition-theme);
+        }
+
+        @keyframes modalFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* 顶部警告图标 */
+        .warning-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            transition: background var(--transition-theme);
+        }
+
+        .warning-icon-wrap svg {
+            width: 26px;
+            height: 26px;
+            color: #e06c4c;
+            stroke-width: 2;
+        }
+
+        /* 标题 */
+        .ai-warning-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+            letter-spacing: 0.3px;
+            transition: color var(--transition-theme);
+        }
+
+        /* 说明文本 */
+        .ai-warning-desc {
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 26px;
+            transition: color var(--transition-theme);
+        }
+
+        .ai-warning-desc p {
+            margin-bottom: 2px;
+        }
+
+        .ai-warning-desc .link-main {
+            color: var(--text-secondary);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .ai-warning-desc .link-main:hover {
+            color: var(--text-primary);
+        }
+
+        /* 按钮组 */
+        .ai-warning-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .ai-btn {
+            width: 230px;
+            max-width: 100%;
+            padding: 13px 24px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: none; /* 防止 a 标签出现下划线 */
+            transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.4px;
+        }
+
+        .ai-btn-primary {
+            background: var(--bg-btn-primary);
+            color: var(--text-btn-primary);
+            border: none;
+            box-shadow: var(--shadow-btn);
+        }
+
+        .ai-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+            opacity: 0.94;
+        }
+
+        .ai-btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .ai-btn-secondary {
+            background: var(--bg-btn-secondary);
+            color: var(--text-btn-secondary);
+            border: 1.5px solid var(--border-btn);
+            box-shadow: none;
+        }
+
+        .ai-btn-secondary:hover {
+            border-color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-2px);
+        }
+
+        [data-theme="light"] .ai-btn-secondary:hover {
+            background: var(--bg-btn);
+        }
+
+        .ai-btn-secondary:active {
+            transform: scale(0.97);
+        }
+
+        /* 分隔线 */
+        .ai-divider {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 0 0 18px;
+            transition: border-color var(--transition-theme);
+        }
+
+        /* 底部 AI 模型标签区 */
+        .ai-footer-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            transition: color var(--transition-theme);
+        }
+
+        .ai-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 10px;
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--border-color);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        [data-theme="light"] .ai-badge {
+            background: var(--bg-btn);
+        }
+
+        .ai-badge:hover {
+            transform: translateY(-1px);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .ai-badge img {
+            width: 14px;
+            height: 14px;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .ai-badge svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .badge-minimax svg {
+            color: #ff4d6d;
+        }
+
+        .badge-deepseek svg {
+            color: #4d8eff;
+        }
+
+        .badge-claude svg {
+            color: #d97757;
+        }
+
+        /* 响应式微调 */
+        @media (max-width: 480px) {
+            .ai-warning-card {
+                padding: 32px 22px 26px;
+                border-radius: 26px;
+            }
+            .ai-warning-title {
+                font-size: 20px;
+            }
+            .ai-warning-desc {
+                font-size: 13px;
+            }
+            .ai-btn {
+                width: 210px;
+                font-size: 15px;
+                padding: 12px 20px;
+            }
+            .ai-badge {
+                font-size: 12px;
+                padding: 5px 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ai-warning-card" role="alertdialog" aria-labelledby="ai-warning-title" aria-describedby="ai-warning-desc">
+        <!-- 警告图标 -->
+        <div class="warning-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+
+        <!-- 标题 -->
+        <h2 class="ai-warning-title" id="ai-warning-title">AI 生成内容警告</h2>
+
+        <!-- 说明文案 -->
+        <div class="ai-warning-desc" id="ai-warning-desc">
+            <p>本站的文案、代码与界面由 AI 生成或辅助开发。如果你不能接受 AI 生成的内容，请离开本页。</p>
+            <p>(其实是因为_Menf_太懒了把所有任务都扔给AI干了。)</p>
+            <p>套用 CSS 样式：25-12-PinWeb-Pin 圆角红</p>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="ai-warning-actions">
+            <!-- 已改为超链接，将 index.html 替换为实际跳转地址 -->
+            <a href="./ERROR.html" class="ai-btn ai-btn-primary" id="acceptBtn">我已知晓，继续</a>
+            <button type="button" class="ai-btn ai-btn-secondary" id="leaveBtn">我不接受，离开</button>
+        </div>
+
+        <hr class="ai-divider">
+
+        <!-- 底部 AI 开发标签 -->
+        <div class="ai-footer-label">此网站所使用的 AI 开发:</div>
+        <div class="ai-badges">
+            <span class="ai-badge badge-minimax">
+                <img src="https://www.pinkoc.top/logo.png" alt="Piil Logo">
+                Piil - Lover(内部代号)
+            </span>
+        </div>
+    </div>
+
+    <script>
+        const acceptBtn = document.getElementById('acceptBtn');
+        const leaveBtn = document.getElementById('leaveBtn');
+
+        acceptBtn.addEventListener('click', (e) => {
+            const href = acceptBtn.getAttribute('href');
+            const card = document.querySelector('.ai-warning-card');
+
+            // 有实际跳转地址时：先播放淡出动画，再跳转
+            if (href && href !== '#' && href !== '') {
+                e.preventDefault();
+                card.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.96)';
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 350);
+            } else {
+                // href="#" 时仅隐藏卡片
+                card.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.96)';
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 350);
+            }
+        });
+
+        leaveBtn.addEventListener('click', () => {
+            if (history.length > 1) {
+                history.back();
+            } else {
+                window.location.href = 'about:blank';
+            }
+        });
+    </script>
+</body>
+</html>
