@@ -1742,11 +1742,11 @@
         <p class="hero-sub"><strong>由 Pinkoc 训练的 Piil 大模型</strong>。会深度推理、能联网搜索、可调用工具——说出你的问题，剩下的交给 Piil。</p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary" id="heroWin" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.5.0/Piil-1.5.0-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-primary" id="heroWin" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.5.1/Piil-1.5.1-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
             <span>立即下载 Windows</span>
-            <span class="btn-badge" id="heroVersion">v1.5.0</span>
+            <span class="btn-badge" id="heroVersion">v1.5.1</span>
           </a>
-          <a class="btn btn-outline" id="heroAndroid" href="https://www.pinkoc.top/Piil/download/Piil-1.5.0-android.apk" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-outline" id="heroAndroid" href="https://www.pinkoc.top/Piil/download/Piil-1.5.1-android.apk" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -2105,7 +2105,7 @@
           <div class="download-group">
             <p class="group-label">客户端</p>
             <div class="tile-row">
-              <a class="dl-tile" id="winDownload" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.5.0/Piil-1.5.0-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
+              <a class="dl-tile" id="winDownload" href="https://github.com/0TMenf/Piil-Client/releases/download/v1.5.1/Piil-1.5.1-win-x64-setup.exe" target="_blank" rel="noopener noreferrer">
                 <span class="dl-tile-icon">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M3 5.5 10.5 4.5v7H3v-6zM11.5 4.4 21 3v8.5h-9.5V4.4zM3 12.5h7.5v7L3 18.5v-6zM11.5 12.5H21V21l-9.5-1.3v-7.2z"></path>
@@ -2117,7 +2117,7 @@
                 </span>
               </a>
 
-              <a class="dl-tile" id="androidDownload" href="https://www.pinkoc.top/Piil/download/Piil-1.5.0-android.apk" target="_blank" rel="noopener noreferrer">
+              <a class="dl-tile" id="androidDownload" href="https://www.pinkoc.top/Piil/download/Piil-1.5.1-android.apk" target="_blank" rel="noopener noreferrer">
                 <span class="dl-tile-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="6" y="2" width="12" height="20" rx="2"></rect>
@@ -2171,7 +2171,7 @@
               <img src="https://www.pinkoc.top/logo.png" alt="Piil" width="48" height="48" referrerpolicy="no-referrer" />
               <div class="release-meta">
                 <span class="release-label">最新版本</span>
-                <span class="release-version" id="latestVersion">Piil 1.5.0</span>
+                <span class="release-version" id="latestVersion">Piil 1.5.1</span>
               </div>
             </div>
             <span class="status-pill" id="updateStatus" role="status" aria-live="polite">
@@ -2276,16 +2276,16 @@
 
       // 静态占位（读取 checkupdate.json 失败时使用）
       var FALLBACK = {
-        version: '1.5.0',
-        versionName: 'Piil 1.5.0',
+        version: '1.5.1',
+        versionName: 'Piil 1.5.1',
         changelog: [
-          '新增 Hy4.1 Flash 与 GLM-5.3-Flash 两款模型，全端可用',
-          '同源代理扩展 AMD 直连模型路由，API 密钥仅保存在服务端',
-          '模型服务繁忙时给出明确重试提示，响应隐藏上游服务商前缀',
-          '沿用竖屏自适应模型菜单、历史对话侧边栏与客户端专属 Agent 模式'
+          '修复发消息后长时间无响应或状态卡死，增加发送看门狗与自动恢复',
+          '明确识别站点安全验证拦截与模型服务超时，给出具体提示和一键重试',
+          '发送过程增加实时连接状态提示',
+          '保留三款新模型、完整联网搜索与全模型图片/附件上传'
         ],
-        windows: 'https://github.com/0TMenf/Piil-Client/releases/download/v1.5.0/Piil-1.5.0-win-x64-setup.exe',
-        android: 'https://www.pinkoc.top/Piil/download/Piil-1.5.0-android.apk'
+        windows: 'https://github.com/0TMenf/Piil-Client/releases/download/v1.5.1/Piil-1.5.1-win-x64-setup.exe',
+        android: 'https://www.pinkoc.top/Piil/download/Piil-1.5.1-android.apk'
       };
 
       var els = {

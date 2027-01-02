@@ -1,8 +1,8 @@
 {
-  "version_name": "Piil 1.5.0",
-  "version": "1.5.0",
-  "changelog": "1. 新增 Hy4.1 Flash 与 GLM-5.3-Flash 两款模型，全端（网页 / Windows / Android）可用\n2. 同源代理扩展 AMD 直连模型路由，API 密钥仅保存在服务端\n3. 模型服务繁忙时给出明确重试提示，响应隐藏上游服务商前缀\n4. 沿用竖屏自适应模型菜单、历史对话侧边栏与客户端专属 Agent 模式",
-  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.5.0/Piil-1.5.0-win-x64-setup.exe",
-  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.5.0-android.apk",
+  "version_name": "Piil 1.5.1",
+  "version": "1.5.1",
+  "changelog": "1. 修复发消息后长时间无响应或状态卡死的问题，增加发送看门狗与自动恢复\n2. 明确识别站点安全验证拦截与模型服务超时，给出具体提示和一键重试\n3. 发送过程增加实时连接状态提示，等待更从容\n4. 保留 1.5.0 全部能力：三款新模型、完整联网搜索与全模型图片/附件上传",
+  "download_url_windows": "https://github.com/0TMenf/Piil-Client/releases/download/v1.5.1/Piil-1.5.1-win-x64-setup.exe",
+  "download_url_android": "https://www.pinkoc.top/Piil/download/Piil-1.5.1-android.apk",
   "force_update": false
 }
