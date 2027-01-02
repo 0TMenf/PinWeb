@@ -695,6 +695,26 @@
       margin-top: 4px;
     }
 
+    .retry-row {
+      margin-top: 8px;
+    }
+
+    .retry-btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 16px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .retry-btn:hover {
+      background: var(--pill-hover-bg);
+      border-color: var(--pill-hover-border);
+    }
+
     .model-btn {
       background: var(--model-btn-bg);
       border-color: var(--model-btn-border);
@@ -1162,7 +1182,7 @@
     // 同源代理入口：POST /api/chat/completions（由 Pages Function 通过 Service Binding 内部转发给 Worker）
     // 前端不持有任何 API Key，也不直连任何模型服务（模型密钥只保存在 Worker 的 Secret 中）。
     const WORKER_API_BASE = '/api';
-    const WORKER_REQUEST_TIMEOUT_MS = 60000;
+    const WORKER_REQUEST_TIMEOUT_MS = 55000;
 
     window.PiilChatConfig = Object.freeze({
       workerApiBase: WORKER_API_BASE,
@@ -1181,6 +1201,9 @@
     let waitIntervalId = null;
     let activeAssistantMsg = null;
     let activeAbortController = null;
+    let userStopped = false;
+    let sendingWatchdogId = null;
+    let lastFailedRequest = null;
 
     // 安全的 localStorage 读写（兼容 file:// / WebView / 无痕模式）
     function safeGetStorage(key) {
@@ -1536,14 +1559,42 @@
       }
     }
 
+    function clearSendingWatchdog() {
+      if (sendingWatchdogId) {
+        clearTimeout(sendingWatchdogId);
+        sendingWatchdogId = null;
+      }
+    }
+
+    function armSendingWatchdog(assistantMsg) {
+      clearSendingWatchdog();
+      sendingWatchdogId = setTimeout(() => {
+        if (!isGenerating) return;
+        if (activeAbortController) {
+          try { activeAbortController.abort(); } catch (e) {}
+          activeAbortController = null;
+        }
+        if (assistantMsg && assistantMsg.parentNode) {
+          assistantMsg.classList.remove('loading');
+          assistantMsg.classList.add('error');
+          assistantMsg.innerHTML = `<div class="bubble"><span>连接超时，已自动恢复发送状态。请重试或切换模型。</span>${renderRetryButton()}</div>`;
+        }
+        activeAssistantMsg = null;
+        setGeneratingState(false);
+        scrollToBottom();
+      }, WORKER_REQUEST_TIMEOUT_MS + 10000);
+    }
+
     function setGeneratingState(state) {
       isGenerating = state;
       if (state) {
+        userStopped = false;
         sendBtn.classList.add('stop');
         sendBtn.classList.remove('ready');
         sendBtn.title = '停止思考';
         sendIcon.innerHTML = STOP_ICON_SVG;
       } else {
+        clearSendingWatchdog();
         sendBtn.classList.remove('stop');
         sendBtn.title = '发送';
         sendIcon.innerHTML = SEND_ICON_SVG;
@@ -1582,6 +1633,7 @@
 
     function stopGeneration() {
       if (!isGenerating) return;
+      userStopped = true;
 
       clearTimeout(waitTimeoutId);
       clearInterval(waitIntervalId);
@@ -1617,16 +1669,42 @@
       return `<div class="search-fallback-note">模型服务暂时繁忙，以下为联网检索到的参考结果：</div><div class="search-fallback-list">${list}</div>${renderSourcesHtml(sources)}`;
     }
 
-    function renderError(assistantMsg, sources) {
+    function renderRetryButton() {
+      return `<div class="retry-row"><button type="button" class="retry-btn">重试</button></div>`;
+    }
+
+    function describeError(err) {
+      const msg = String((err && err.message) || err || '');
+      if (msg.includes('CHALLENGE_BLOCKED')) return '站点安全验证拦截了请求，请刷新页面完成验证后再试。';
+      if (msg.includes('429')) return '模型当前繁忙（上游限流），请稍后重试或切换其他模型。';
+      if (msg.includes('502') || msg.includes('timeout') || msg.includes('Request timeout') || msg.includes('超时')) {
+        return '模型服务暂时不可用或响应超时，请重试或切换其他模型。';
+      }
+      return errorMessages[Math.floor(Math.random() * errorMessages.length)];
+    }
+
+    function retryLastRequest() {
+      if (isGenerating || !lastFailedRequest) return;
+      const req = lastFailedRequest;
+      messageInput.value = req.typed;
+      pendingAttachments = req.attachments.slice();
+      renderAttachmentBar();
+      if (req.webSearch !== searchBtn.classList.contains('active')) searchBtn.click();
+      sendMessage();
+    }
+
+    function renderError(assistantMsg, sources, err) {
       const hasSources = Array.isArray(sources) && sources.some((item) => item && /^https?:\/\//i.test(String(item.url || '')));
       assistantMsg.classList.remove('loading');
       activeAssistantMsg = null;
       if (hasSources) {
-        assistantMsg.innerHTML = `<div class="bubble">${renderSearchFallbackHtml(sources)}</div>`;
+        assistantMsg.innerHTML = `<div class="bubble">${renderSearchFallbackHtml(sources)}${renderRetryButton()}</div>`;
         const plain = sources.slice(0, 4).map((item, i) => `${i + 1}. ${item.title || '来源'}\n${item.snippet || ''}\n${item.url}`).join('\n\n');
         if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(`联网检索结果（模型暂时繁忙）：\n${plain}`, 'ok');
+        const btn = assistantMsg.querySelector('.retry-btn');
+        if (btn) btn.addEventListener('click', retryLastRequest);
       } else {
-        const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+        const detail = describeError(err);
         assistantMsg.classList.add('error');
         assistantMsg.innerHTML = `
           <div class="bubble">
@@ -1635,10 +1713,13 @@
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
-            <span>${randomError}</span>
+            <span>${escapeHtml(detail)}</span>
+            ${renderRetryButton()}
           </div>
         `;
-        if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(randomError, 'error');
+        if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(detail, 'error');
+        const btn = assistantMsg.querySelector('.retry-btn');
+        if (btn) btn.addEventListener('click', retryLastRequest);
       }
       setGeneratingState(false);
       scrollToBottom();
@@ -1657,6 +1738,12 @@
       waitIntervalId = setInterval(() => {
         elapsed += 1;
         if (timerEl) timerEl.textContent = `${elapsed}s`;
+        if (elapsed === 2) {
+          const bubbleEl = assistantMsg.querySelector('.bubble');
+          if (bubbleEl && assistantMsg.classList.contains('loading')) {
+            bubbleEl.innerHTML = `正在连接模型服务... <span class="wait-timer">${elapsed}s</span>`;
+          }
+        }
       }, 1000);
 
       const controller = new AbortController();
@@ -1691,7 +1778,18 @@
           })
         });
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const contentType = String(res.headers.get('content-type') || '').toLowerCase();
+        if (!contentType.includes('application/json')) {
+          throw new Error('CHALLENGE_BLOCKED');
+        }
+        if (!res.ok) {
+          let serverMsg = '';
+          try {
+            const errJson = await res.json();
+            serverMsg = String((errJson && errJson.error && errJson.error.message) || '').slice(0, 160);
+          } catch (_) {}
+          throw new Error(`HTTP ${res.status}${serverMsg ? ': ' + serverMsg : ''}`);
+        }
 
         const data = await res.json();
         const content = data && data.choices && data.choices[0] && data.choices[0].message
@@ -1703,9 +1801,9 @@
           sources: Array.isArray(data.piil_sources) ? data.piil_sources : []
         };
       } catch (err) {
-        // 用户主动停止：保留 AbortError 由上层忽略；超时：转为普通错误，由上层调用 renderError
-        if (err && err.name === 'AbortError' && isGenerating && timedOut) {
-          throw new Error('Request timeout');
+        // 仅用户主动停止时透传 AbortError；其它中断（含超时、网络断开）均转为可恢复错误
+        if (err && err.name === 'AbortError' && !userStopped) {
+          throw new Error(timedOut ? 'Request timeout' : 'Request aborted');
         }
         throw err;
       } finally {
@@ -1726,10 +1824,15 @@
           signal: controller.signal,
           body: JSON.stringify({ query: String(query || '').slice(0, 200) })
         });
+        const contentType = String(res.headers.get('content-type') || '').toLowerCase();
+        if (!contentType.includes('application/json')) {
+          throw new Error('CHALLENGE_BLOCKED');
+        }
         if (!res.ok) return [];
         const data = await res.json();
         return Array.isArray(data && data.results) ? data.results.slice(0, 6) : [];
-      } catch (_) {
+      } catch (err) {
+        if (err && err.message === 'CHALLENGE_BLOCKED') throw err;
         return [];
       } finally {
         clearTimeout(timer);
@@ -1800,6 +1903,7 @@
       chatContainer.appendChild(userMsg);
       if (window.PiilChatHistory) window.PiilChatHistory.recordUser(recordText);
 
+      lastFailedRequest = { typed, attachments, webSearch };
       messageInput.value = '';
       pendingAttachments = [];
       renderAttachmentBar();
@@ -1807,47 +1911,45 @@
 
       const assistantMsg = document.createElement('div');
       assistantMsg.className = 'message assistant loading';
-      assistantMsg.innerHTML = `<div class="bubble">${webSearch ? '正在联网搜索...' : '正在思考...'} <span class="wait-timer">0s</span></div>`;
+      assistantMsg.innerHTML = `<div class="bubble">${webSearch ? '正在联网搜索...' : '正在连接模型服务...'} <span class="wait-timer">0s</span></div>`;
       chatContainer.appendChild(assistantMsg);
       activeAssistantMsg = assistantMsg;
       scrollToBottom();
+      armSendingWatchdog(assistantMsg);
 
       let searchResults = [];
-      if (webSearch) {
-        searchResults = await fetchSearchResults(displayText);
-        if (!isGenerating || !activeAssistantMsg) return;
-        const bubbleEl = assistantMsg.querySelector('.bubble');
-        if (bubbleEl) bubbleEl.innerHTML = `${searchResults.length ? '已获取联网结果，正在思考...' : '未检索到相关结果，正在思考...'} <span class="wait-timer">0s</span>`;
-      }
-
-      if (currentWorkerModel) {
-        fetchWorkerReply(textForModel, currentWorkerModel, assistantMsg, {
+      try {
+        if (webSearch) {
+          searchResults = await fetchSearchResults(displayText);
+          if (!isGenerating || !activeAssistantMsg) return;
+          const bubbleEl = assistantMsg.querySelector('.bubble');
+          if (bubbleEl) {
+            bubbleEl.innerHTML = `${searchResults.length ? '已获取联网结果，正在连接模型服务...' : '未检索到相关结果，正在连接模型服务...'} <span class="wait-timer">0s</span>`;
+          }
+        }
+        if (!currentWorkerModel) throw new Error('No model selected');
+        const result = await fetchWorkerReply(textForModel, currentWorkerModel, assistantMsg, {
           searchResults,
           attachments: workerAttachments
-        })
-          .then(result => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-            const content = result && result.content ? result.content : '';
-            const sources = result && result.sources ? result.sources : [];
+        });
+        if (!isGenerating || !activeAssistantMsg) return;
+        activeAbortController = null;
+        const content = result && result.content ? result.content : '';
+        const sources = result && result.sources ? result.sources : [];
 
-            assistantMsg.classList.remove('loading');
-            assistantMsg.innerHTML = `<div class="bubble">${formatAssistantHtml(content)}${renderSourcesHtml(sources)}</div>`;
-            activeAssistantMsg = null;
-            if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(content, 'ok');
-            setGeneratingState(false);
-            scrollToBottom();
-          })
-          .catch(err => {
-            if (!isGenerating || !activeAssistantMsg) return;
-            activeAbortController = null;
-            if (err && err.name === 'AbortError') return;
-            renderError(assistantMsg, searchResults);
-          });
-        return;
+        assistantMsg.classList.remove('loading');
+        assistantMsg.innerHTML = `<div class="bubble">${formatAssistantHtml(content)}${renderSourcesHtml(sources)}</div>`;
+        activeAssistantMsg = null;
+        if (window.PiilChatHistory) window.PiilChatHistory.recordAssistant(content, 'ok');
+        setGeneratingState(false);
+        scrollToBottom();
+      } catch (err) {
+        if (userStopped || !isGenerating) return;
+        activeAbortController = null;
+        renderError(assistantMsg, searchResults, err);
+      } finally {
+        clearSendingWatchdog();
       }
-
-      renderError(assistantMsg, searchResults);
     }
 
     /** 将助手回复中的 Markdown 代码块、行内代码与常见排版渲染为安全 HTML（先转义再生成标签） */
